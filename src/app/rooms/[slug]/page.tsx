@@ -597,7 +597,7 @@ function RoomPageInner() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-8px)] lg:h-[calc(100dvh-20px)] -mb-6">
+    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-8px)] lg:h-[calc(100dvh-81px)] -mb-6">
       {/* Header — room info, or (mobile chat screen) the current topic */}
       <div className="glass-card rounded-t-2xl pl-4 pr-14 md:pr-4 py-3 flex items-center gap-3 flex-shrink-0">
         {mobileChat ? (
