@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
+import { voicePlaybackChanged } from "@/lib/voice";
 
 function clock(s: number) {
   if (!isFinite(s) || s < 0) s = 0;
@@ -55,8 +56,15 @@ export default function VoiceNote({ src, duration = 0 }: { src: string; duration
     const onCanPlay = () => {
       if (wantPlayRef.current && a.paused) a.play().catch(() => {});
     };
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
+    // Count this clip at most once, however play/pause events interleave.
+    let counted = false;
+    const announce = (on: boolean) => {
+      if (on === counted) return;
+      counted = on;
+      voicePlaybackChanged(on);
+    };
+    const onPlay = () => { setPlaying(true); announce(true); };
+    const onPause = () => { setPlaying(false); announce(false); };
 
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("durationchange", onMeta);
@@ -70,6 +78,7 @@ export default function VoiceNote({ src, duration = 0 }: { src: string; duration
     return () => {
       wantPlayRef.current = false;
       a.pause();
+      announce(false);
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("durationchange", onMeta);
       a.removeEventListener("loadedmetadata", onMeta);

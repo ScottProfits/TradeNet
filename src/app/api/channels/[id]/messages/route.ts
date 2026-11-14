@@ -42,7 +42,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
   let query = supabaseAdmin
     .from("channel_messages")
-    .select("id, channel_id, sender_id, content, image_url, poster_url, created_at, edited_at")
+    .select("id, channel_id, sender_id, content, image_url, poster_url, audio_url, audio_duration, created_at, edited_at")
     .eq("channel_id", id)
     .is("deleted_at", null) // deleted messages disappear entirely
     .order("created_at", { ascending: false })
@@ -98,9 +98,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return new Response("Only channel admins can post in this topic", { status: 403 });
   }
 
-  const { content, imageUrl, posterUrl } = await req.json();
+  const { content, imageUrl, posterUrl, audioUrl, audioDuration } = await req.json();
   const trimmed = (content ?? "").trim();
-  if (!trimmed && !imageUrl) return new Response("Empty message", { status: 400 });
+  if (!trimmed && !imageUrl && !audioUrl) return new Response("Empty message", { status: 400 });
   if (trimmed.length > 4000) return new Response("Message too long", { status: 400 });
 
   const { data, error } = await supabaseAdmin
@@ -111,8 +111,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       content: trimmed,
       image_url: imageUrl ?? null,
       poster_url: posterUrl ?? null,
+      audio_url: audioUrl ?? null,
+      audio_duration: audioUrl ? Math.round(Number(audioDuration) || 0) || null : null,
     })
-    .select("id, channel_id, sender_id, content, image_url, poster_url, created_at")
+    .select("id, channel_id, sender_id, content, image_url, poster_url, audio_url, audio_duration, created_at")
     .single();
   if (error) return new Response(error.message, { status: 500 });
 
@@ -125,7 +127,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // Fan out a push to the rest of the room. Kept simple for now: all
   // active members minus the sender. A per-user mute/preference pass and
   // batching can come later if rooms get large.
-  void notifyRoom(channel.room_id, channel.id, userId, sender?.handle ?? "someone", trimmed || "📷 Photo", channel.name);
+  void notifyRoom(channel.room_id, channel.id, userId, sender?.handle ?? "someone", trimmed || (audioUrl ? "🎤 Voice note" : "📷 Photo"), channel.name);
 
   return Response.json({ ...data, deleted: false, sender: sender ?? null }, { status: 201 });
 }

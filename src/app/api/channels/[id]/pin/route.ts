@@ -30,7 +30,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
   const { data: msg } = await supabaseAdmin
     .from("channel_messages")
-    .select("id, sender_id, content, image_url, poster_url, created_at")
+    .select("id, sender_id, content, image_url, poster_url, audio_url, audio_duration, created_at")
     .eq("id", row.pinned_message_id)
     .is("deleted_at", null)
     .maybeSingle();

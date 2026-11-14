@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
-import { Send, Hash, Lock, Plus, Users, Trash2, Flag, ImagePlus, X, ChevronLeft, Megaphone, Pencil, Share2, Ban, Pin, PinOff } from "lucide-react";
+import { Send, Hash, Lock, Plus, Users, Trash2, Flag, ImagePlus, Mic, X, ChevronLeft, Megaphone, Pencil, Share2, Ban, Pin, PinOff } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
@@ -16,6 +16,9 @@ import { supabase } from "@/lib/supabase";
 import { isVideoUrl } from "@/lib/isVideoUrl";
 import { extractVideoThumbnail } from "@/lib/extractVideoThumbnail";
 import { uploadMedia, checkUploadSize } from "@/lib/upload";
+import VoiceNote from "@/components/feed/VoiceNote";
+import VoiceRecorder, { type VoiceClip } from "@/components/feed/VoiceRecorder";
+import { extFor } from "@/lib/voice";
 import { errorMessage } from "@/lib/apiError";
 import { nativeQuery, openExternal } from "@/lib/externalBrowser";
 import NotAvailableInApp from "@/components/ui/NotAvailableInApp";
@@ -70,6 +73,7 @@ interface Membership { role: "owner" | "mod" | "member"; status: string }
 interface ChatMessage {
   id: string; sender_id: string; content: string; image_url: string | null;
   poster_url?: string | null;
+  audio_url?: string | null; audio_duration?: number | null;
   created_at: string; edited_at?: string | null; hidden?: boolean;
   reactions: Record<string, { count: number; mine: boolean }>;
   sender: { handle: string; avatar_url: string; verified: boolean } | null;
@@ -116,6 +120,8 @@ function RoomPageInner() {
   const [pendingApproval, setPendingApproval] = useState(cachedShell?.membership?.status === "pending");
   const [loading, setLoading] = useState(!cachedShell);
   const [media, setMedia] = useState<File | null>(null);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [clip, setClip] = useState<VoiceClip | null>(null);
   const [mediaPreview, setMediaPreview] = useState<string | null>(null);
   const [reactingId, setReactingId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -163,7 +169,7 @@ function RoomPageInner() {
 
   // Owner-pinned message for the active topic, shown as a banner above the chat.
   const [pinned, setPinned] = useState<{
-    id: string; content: string; image_url: string | null; sender: { handle: string } | null;
+    id: string; content: string; image_url: string | null; audio_url?: string | null; sender: { handle: string } | null;
   } | null>(null);
   const loadPinned = useCallback(async (channelId: string) => {
     try {
@@ -376,12 +382,32 @@ function RoomPageInner() {
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if ((!text.trim() && !media) || sending || !activeChannel) return;
+    if ((!text.trim() && !media && !clip) || sending || !activeChannel) return;
     setSending(true);
     const body = text;
     const file = media;
+    const voice = clip;
     setText("");
     clearMedia();
+    setClip(null);
+    setVoiceOpen(false);
+
+    let audioUrl: string | null = null;
+    if (voice && userId) {
+      const path = `${userId}/voice-${Date.now()}.${extFor(voice.blob.type)}`;
+      const { error } = await supabase.storage
+        .from("trade-images")
+        .upload(path, voice.blob, { contentType: voice.blob.type || "audio/webm" });
+      if (error) {
+        alert("Voice note upload failed: " + error.message);
+        setText(body);
+        setClip(voice);
+        setVoiceOpen(true);
+        setSending(false);
+        return;
+      }
+      audioUrl = supabase.storage.from("trade-images").getPublicUrl(path).data.publicUrl;
+    }
 
     let imageUrl: string | null = null;
     let posterUrl: string | null = null;
@@ -411,7 +437,7 @@ function RoomPageInner() {
     const res = await fetch(`/api/channels/${activeChannel}/messages`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: body, imageUrl, posterUrl }),
+      body: JSON.stringify({ content: body, imageUrl, posterUrl, audioUrl, audioDuration: voice?.seconds ?? null }),
     });
     if (res.ok) {
       const msg = await res.json();
@@ -749,7 +775,7 @@ function RoomPageInner() {
                     Pinned{pinned.sender?.handle ? ` · @${pinned.sender.handle}` : ""}
                   </p>
                   <p className="text-sm text-gray-200 line-clamp-2 break-words">
-                    {pinned.content || (pinned.image_url ? "📎 Attachment" : "")}
+                    {pinned.content || (pinned.audio_url ? "🎤 Voice note" : pinned.image_url ? "📎 Attachment" : "")}
                   </p>
                 </div>
                 {isOwner && (
@@ -835,6 +861,11 @@ function RoomPageInner() {
                             {m.edited_at && <span className="text-[10px] text-gray-600 ml-1">(edited)</span>}
                           </p>
                         )
+                      )}
+                      {m.audio_url && (
+                        <div className="mt-1.5" onClick={(e) => e.stopPropagation()}>
+                          <VoiceNote src={m.audio_url} duration={m.audio_duration ?? 0} />
+                        </div>
                       )}
                       {m.image_url && (
                         <div
@@ -957,10 +988,28 @@ function RoomPageInner() {
                   </button>
                 </div>
               )}
+              {voiceOpen && (
+                <div className="flex items-start gap-2">
+                  <div className="flex-1"><VoiceRecorder clip={clip} onChange={setClip} label="Record a voice note" /></div>
+                  {!clip && (
+                    <button type="button" onClick={() => setVoiceOpen(false)} className="p-1.5 text-gray-500 hover:text-white" aria-label="Close voice recorder">
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <input ref={fileRef} type="file" accept="image/*,video/*" onChange={pickMedia} className="hidden" />
                 <button type="button" onClick={() => fileRef.current?.click()} className="p-2 text-gray-400 hover:text-white">
                   <ImagePlus className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVoiceOpen((o) => !o)}
+                  className={`p-2 hover:text-white ${voiceOpen ? "text-[var(--green)]" : "text-gray-400"}`}
+                  aria-label="Voice note"
+                >
+                  <Mic className="w-4 h-4" />
                 </button>
                 <input
                   value={text}
@@ -969,7 +1018,7 @@ function RoomPageInner() {
                   maxLength={4000}
                   className="flex-1 bg-[var(--bg)] border border-[var(--border)] rounded-full px-4 py-2 text-sm text-white outline-none focus:border-[var(--green)]"
                 />
-                <button type="submit" disabled={(!text.trim() && !media) || sending} className="p-2 rounded-full bg-[var(--green)] text-black disabled:opacity-40">
+                <button type="submit" disabled={(!text.trim() && !media && !clip) || sending} className="p-2 rounded-full bg-[var(--green)] text-black disabled:opacity-40">
                   <Send className="w-4 h-4" />
                 </button>
               </div>

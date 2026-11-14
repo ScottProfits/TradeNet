@@ -36,3 +36,13 @@ export function micErrorMessage(err: unknown) {
 }
 
 export const VOICE_MAX_SECONDS = 25;
+
+// Voice notes announce playback so a live stream on the same page can keep
+// the note out of the broadcast (broadcaster) or duck the stream (viewer).
+export const VOICE_PLAYBACK_EVENT = "ryzr:voice-playback";
+let notesPlaying = 0;
+
+export function voicePlaybackChanged(playing: boolean) {
+  notesPlaying = Math.max(0, notesPlaying + (playing ? 1 : -1));
+  window.dispatchEvent(new CustomEvent(VOICE_PLAYBACK_EVENT, { detail: notesPlaying > 0 }));
+}

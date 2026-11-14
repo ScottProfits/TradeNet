@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Radio, X, Loader2, Volume2, VolumeX, Maximize2, Play, Pause, Mic, MicOff, Eye } from "lucide-react";
 import { startBroadcast, watchStream, localDay, type Broadcast } from "@/lib/streamClient";
+import { VOICE_PLAYBACK_EVENT } from "@/lib/voice";
 
 interface LiveStatus {
   live: boolean;
@@ -54,6 +55,26 @@ export default function ChannelLive({
   const viewerStreamRef = useRef<MediaStream | null>(null);
   const watchingIdRef = useRef<string | null>(null);
   const userPausedRef = useRef(false);
+
+  // While a voice note plays on this page: a broadcaster sending screen/system
+  // audio pauses that track so the note doesn't go out on the stream (a mic
+  // track is left alone; echo cancellation handles speaker bleed), and a
+  // viewer's stream is ducked so the note can be heard over it.
+  useEffect(() => {
+    const onVoice = (e: Event) => {
+      const playing = (e as CustomEvent<boolean>).detail;
+      const b = broadcastRef.current;
+      if (b) {
+        b.stream.getAudioTracks().forEach((t) => {
+          if (t !== micTrackRef.current) t.enabled = !playing;
+        });
+        return;
+      }
+      if (videoRef.current) videoRef.current.volume = playing ? 0.15 : 1;
+    };
+    window.addEventListener(VOICE_PLAYBACK_EVENT, onVoice);
+    return () => window.removeEventListener(VOICE_PLAYBACK_EVENT, onVoice);
+  }, []);
 
   const isDesktop = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
   const iAmLive = !!broadcastRef.current;
@@ -239,7 +260,7 @@ export default function ChannelLive({
       return;
     }
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       micTrackRef.current = s.getAudioTracks()[0] ?? null;
       setMicOn(!!micTrackRef.current);
     } catch {
