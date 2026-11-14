@@ -9,7 +9,7 @@ export default function PrivacyPage() {
       <div>
         <Link href="/feed" className="text-sm text-[var(--green)] hover:underline">← Back to Ryzr</Link>
         <h1 className="text-3xl font-bold text-white mt-4">Privacy Policy</h1>
-        <p className="text-gray-500 text-sm mt-1">Last updated: July 1, 2026</p>
+        <p className="text-gray-500 text-sm mt-1">Last updated: November 14, 2026</p>
       </div>
 
       <section className="space-y-3">
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-white">7. Data Retention</h2>
-        <p>We retain your data for as long as your account is active. You may request deletion of your account and associated data by contacting us at <a href="mailto:RyzrSocialNetwork@gmail.com" className="text-[var(--green)] hover:underline">RyzrSocialNetwork@gmail.com</a>. We will process deletion requests within 30 days.</p>
+        <p>We retain your data for as long as your account is active. You can delete your account at any time, on the website or in the app, from your profile: open the menu, choose &quot;Delete account&quot;, and confirm. Your account and its associated data are deleted permanently and immediately. If you need help, contact us at <a href="mailto:RyzrSocialNetwork@gmail.com" className="text-[var(--green)] hover:underline">RyzrSocialNetwork@gmail.com</a>.</p>
       </section>
 
       <section className="space-y-3">
