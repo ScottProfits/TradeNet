@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getMembership, canParticipate, canModerate } from "@/lib/rooms";
-import { closeTracks } from "@/lib/realtime";
+import { closeTracks, isStreamDead } from "@/lib/realtime";
 import { NextRequest } from "next/server";
 
 async function channelRoom(channelId: string) {
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!live) return Response.json({ live: false });
 
   // No Vercel-cron on Hobby — clean up a dead broadcaster lazily on read.
-  if (Date.now() - new Date(live.last_seen_at).getTime() > 45_000) {
+  if (isStreamDead(live)) {
     await supabaseAdmin
       .from("channel_streams")
       .update({ status: "ended", ended_at: new Date().toISOString() })

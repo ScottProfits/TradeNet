@@ -8,6 +8,11 @@ const BASE = "https://rtc.live.cloudflare.com/v1";
 
 export const DAILY_STREAM_LIMIT_SECONDS = 5700; // 1h35m (90m + 5m grace)
 export const STREAM_WARN_AT_SECONDS = 5400; // 90m — client shows "5 min left"
+// A broadcaster with no heartbeat for this long is treated as gone. Browsers
+// throttle timers in background tabs (the broadcaster is usually looking at
+// their trading platform) to as little as once a minute, so this must be
+// comfortably above 60s or healthy streams get swept.
+export const STREAM_STALE_MS = 90_000;
 
 function headers() {
   if (!APP_ID || !APP_SECRET) throw new Error("Cloudflare Realtime not configured");
@@ -67,6 +72,11 @@ export function closeTracks(sessionId: string, trackNames: string[]) {
     { tracks: trackNames.map((t) => ({ trackName: t })), force: true },
     "PUT"
   );
+}
+
+/** Has this "live" row's broadcaster stopped heartbeating long enough to end it? */
+export function isStreamDead(s: { last_seen_at: string }): boolean {
+  return Date.now() - new Date(s.last_seen_at).getTime() >= STREAM_STALE_MS;
 }
 
 /** Short-lived TURN credentials for the browser's RTCPeerConnection. */

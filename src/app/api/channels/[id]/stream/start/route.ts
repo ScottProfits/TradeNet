@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getMembership, canModerate } from "@/lib/rooms";
-import { newSession, pushTracks, DAILY_STREAM_LIMIT_SECONDS } from "@/lib/realtime";
+import { newSession, pushTracks, DAILY_STREAM_LIMIT_SECONDS, isStreamDead } from "@/lib/realtime";
 import { sendPushToUser } from "@/lib/push";
 import { NextRequest } from "next/server";
 
@@ -53,9 +53,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     .select("id, last_seen_at")
     .eq("broadcaster_id", userId)
     .eq("status", "live");
-  const stillLive = (mineLive ?? []).find(
-    (s) => Date.now() - new Date(s.last_seen_at).getTime() < 45_000
-  );
+  const stillLive = (mineLive ?? []).find((s) => !isStreamDead(s));
   if (stillLive) {
     return new Response("You're already live in another topic. End that stream first.", { status: 409 });
   }

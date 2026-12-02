@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getMembership, canParticipate } from "@/lib/rooms";
+import { isStreamDead } from "@/lib/realtime";
 import { NextRequest } from "next/server";
 
 // GET /api/rooms/:id/live — which channels in this room are live right now.
@@ -16,9 +17,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     .eq("room_id", id)
     .eq("status", "live");
 
-  const live = (data ?? [])
-    .filter((s) => Date.now() - new Date(s.last_seen_at).getTime() < 45_000)
-    .map((s) => s.channel_id);
+  const live = (data ?? []).filter((s) => !isStreamDead(s)).map((s) => s.channel_id);
 
   return Response.json({ live });
 }

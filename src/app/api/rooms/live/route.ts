@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { isStreamDead } from "@/lib/realtime";
 
 // GET /api/rooms/live — room ids the caller can see that have a live stream
 // in one of their channels right now (for the LIVE badge on the rooms list).
@@ -12,9 +13,7 @@ export async function GET() {
     .select("room_id, last_seen_at")
     .eq("status", "live");
 
-  const recent = (streams ?? []).filter(
-    (s) => Date.now() - new Date(s.last_seen_at).getTime() < 45_000
-  );
+  const recent = (streams ?? []).filter((s) => !isStreamDead(s));
   if (recent.length === 0) return Response.json({ live: [] });
 
   const roomIds = [...new Set(recent.map((s) => s.room_id))];

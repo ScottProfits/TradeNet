@@ -142,6 +142,13 @@ export default function ChannelLive({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ day: localDay() }),
         });
+        if (r.status === 404 && broadcastRef.current) {
+          // The server already closed this stream — don't keep "broadcasting"
+          // to nobody; tell the broadcaster.
+          await endBroadcast();
+          setErr("Your stream was disconnected. Tap Go live to start again.");
+          return;
+        }
         const j = await r.json();
         if (j.ended) endBroadcast(true);
         else {
@@ -151,8 +158,28 @@ export default function ChannelLive({
       } catch {}
     };
     beat();
-    const t = setInterval(beat, 15000);
-    return () => clearInterval(t);
+    // The broadcaster's tab is usually in the background (they're watching
+    // their trading platform), where browsers throttle/freeze page timers.
+    // A worker's timer keeps ticking, so drive the heartbeat from one.
+    let worker: Worker | null = null;
+    let t: ReturnType<typeof setInterval> | null = null;
+    try {
+      const src = "setInterval(() => postMessage(0), 15000);";
+      const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      worker.onmessage = () => beat();
+    } catch {
+      t = setInterval(beat, 15000);
+    }
+    // Catch up immediately when the tab comes back to the front.
+    const onVisible = () => { if (document.visibilityState === "visible") beat(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      worker?.terminate();
+      if (t) clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [status.isBroadcaster, channelId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Viewer: attach the remote stream when one goes live.
