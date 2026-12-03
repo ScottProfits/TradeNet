@@ -41,6 +41,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     return Response.json({ live: false });
   }
 
+  // A viewer's player polls this every ~5s — use it as their presence ping.
+  if (live.broadcaster_id !== userId) {
+    await supabaseAdmin
+      .from("stream_viewers")
+      .update({ last_seen_at: new Date().toISOString() })
+      .eq("stream_id", live.id)
+      .eq("user_id", userId);
+  }
+
   const { data: broadcaster } = await supabaseAdmin
     .from("profiles")
     .select("handle, avatar_url, verified")

@@ -4,6 +4,15 @@ import { createPortal } from "react-dom";
 import { Radio, X, Loader2, Volume2, VolumeX, Maximize2, Play, Pause, Mic, MicOff, Eye } from "lucide-react";
 import { startBroadcast, watchStream, localDay, type Broadcast } from "@/lib/streamClient";
 import { VOICE_PLAYBACK_EVENT } from "@/lib/voice";
+import Link from "next/link";
+import VerifiedBadge from "@/components/ui/VerifiedBadge";
+
+interface Viewer {
+  id: string;
+  handle: string | null;
+  avatarUrl: string | null;
+  verified: boolean;
+}
 
 interface LiveStatus {
   live: boolean;
@@ -31,6 +40,8 @@ export default function ChannelLive({
   const [muted, setMuted] = useState(true);
   const [showUnmutePrompt, setShowUnmutePrompt] = useState(false);
   const [viewerCount, setViewerCount] = useState(0);
+  const [viewers, setViewers] = useState<Viewer[] | null>(null); // null = list unavailable
+  const [showViewers, setShowViewers] = useState(false);
   const [paused, setPaused] = useState(false); // reflects a deliberate user pause
   const [controlsShown, setControlsShown] = useState(false); // tap toggles the control overlay
   const [expanded, setExpanded] = useState(false);
@@ -95,6 +106,8 @@ export default function ChannelLive({
     setSecondsLeft(null);
     setShowUnmutePrompt(false);
     setViewerCount(0);
+    setViewers(null);
+    setShowViewers(false);
     setErr(null);
     setExpanded(false);
     return () => {
@@ -154,6 +167,7 @@ export default function ChannelLive({
         else {
           if (typeof j.secondsLeft === "number") setSecondsLeft(j.secondsLeft);
           if (typeof j.viewerCount === "number") setViewerCount(j.viewerCount);
+          setViewers(Array.isArray(j.viewers) ? j.viewers : null);
         }
       } catch {}
     };
@@ -449,9 +463,14 @@ export default function ChannelLive({
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> LIVE
           </span>
           <span className="text-xs text-gray-400 truncate">You&apos;re streaming — chat is below</span>
-          <span className="flex items-center gap-1 text-[11px] text-gray-400 shrink-0">
+          <button
+            onClick={() => setShowViewers((v) => !v)}
+            className={`flex items-center gap-1 text-[11px] shrink-0 px-1.5 py-0.5 rounded hover:text-white ${showViewers ? "text-white bg-white/10" : "text-gray-400"}`}
+            aria-label="Who's watching"
+            aria-expanded={showViewers}
+          >
             <Eye className="w-3 h-3" /> {viewerCount}
-          </span>
+          </button>
           {secondsLeft !== null && secondsLeft <= 300 && (
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-yellow-500 text-black shrink-0">{fmt(secondsLeft)} left</span>
           )}
@@ -462,6 +481,41 @@ export default function ChannelLive({
             <X className="w-3 h-3" /> End
           </button>
         </div>
+        {showViewers && (
+          <div className="px-3 pb-2">
+            <p className="text-[11px] text-gray-500 mb-1.5">
+              {viewers === null
+                ? "Viewer list isn't available yet."
+                : viewers.length === 0
+                  ? "No one's watching yet."
+                  : `Watching now (${viewers.length})`}
+            </p>
+            {!!viewers?.length && (
+              <ul className="flex flex-col gap-1 max-h-40 overflow-y-auto">
+                {viewers.map((v) => (
+                  <li key={v.id}>
+                    <Link
+                      href={v.handle ? `/profile/${v.handle}` : "#"}
+                      target="_blank"
+                      className="flex items-center gap-2 text-xs text-gray-200 hover:text-white"
+                    >
+                      {v.avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={v.avatarUrl} alt="" className="w-5 h-5 rounded-full object-cover shrink-0" />
+                      ) : (
+                        <span className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[10px] shrink-0">
+                          {(v.handle ?? "?").charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="truncate">@{v.handle ?? "unknown"}</span>
+                      {v.verified && <VerifiedBadge className="w-3 h-3 shrink-0" />}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         <video
           ref={videoRef}
           playsInline

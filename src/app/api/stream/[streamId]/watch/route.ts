@@ -54,6 +54,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ stre
 
   await renegotiate(viewerSessionId, answer, "answer");
 
+  // Remember who's watching so the broadcaster can see their viewers.
+  await supabaseAdmin
+    .from("stream_viewers")
+    .upsert(
+      { stream_id: streamId, user_id: userId, last_seen_at: new Date().toISOString() },
+      { onConflict: "stream_id,user_id" }
+    );
+
   // Best-effort counter — not a critical-path figure, so a plain read/write
   // is fine even though it's not perfectly atomic under heavy concurrency.
   const { data: row } = await supabaseAdmin.from("channel_streams").select("viewer_count, viewer_peak").eq("id", streamId).maybeSingle();
@@ -77,6 +85,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ s
     .from("channel_streams")
     .update({ viewer_count: Math.max(0, (row?.viewer_count ?? 1) - 1) })
     .eq("id", streamId);
+  await supabaseAdmin.from("stream_viewers").delete().eq("stream_id", streamId).eq("user_id", userId);
 
   return Response.json({ ok: true });
 }
