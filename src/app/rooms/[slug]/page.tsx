@@ -285,6 +285,23 @@ function RoomPageInner() {
     return () => clearInterval(t);
   }, [room, canParticipate]);
 
+  // Owners/mods: count of pending join requests, shown on the Manage link so
+  // they're noticed from inside the channel (they're approved on Manage).
+  const [pendingRequests, setPendingRequests] = useState(0);
+  useEffect(() => {
+    if (!room || !isMod) return;
+    const load = () =>
+      fetch(`/api/rooms/${room.id}/members`)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((rows: { status: string }[]) =>
+          setPendingRequests(Array.isArray(rows) ? rows.filter((m) => m.status === "pending").length : 0)
+        )
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 60000);
+    return () => clearInterval(t);
+  }, [room, isMod]);
+
   // "Who's typing" — a tighter poll, only while the chat pane is on screen.
   useEffect(() => {
     if (!activeChannel || !canParticipate) return;
@@ -633,8 +650,17 @@ function RoomPageInner() {
           </button>
         )}
         {isMod && (
-          <Link href={`/rooms/${room.slug}/manage`} className="text-xs text-gray-400 hover:text-white shrink-0">
+          <Link
+            href={`/rooms/${room.slug}/manage`}
+            className="text-xs text-gray-400 hover:text-white shrink-0 flex items-center gap-1"
+            title={pendingRequests ? `${pendingRequests} join request${pendingRequests === 1 ? "" : "s"} waiting` : undefined}
+          >
             Manage
+            {pendingRequests > 0 && (
+              <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--green)] text-black text-[10px] font-bold flex items-center justify-center">
+                {pendingRequests}
+              </span>
+            )}
           </Link>
         )}
         {!isMod && canParticipate && paid && !mobileChat && (

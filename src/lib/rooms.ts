@@ -104,7 +104,8 @@ export async function notifyChannelJoin(roomId: string, joinerId: string, kind: 
         kind === "request"
           ? `@${actor.handle} wants to join ${room.name}`
           : `@${actor.handle} joined ${room.name}`,
-      url: `/rooms/${room.slug}`,
+      // Requests can only be approved on Manage — land there.
+      url: kind === "request" ? `/rooms/${room.slug}/manage` : `/rooms/${room.slug}`,
     });
   }
 }

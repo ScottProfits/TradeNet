@@ -1,17 +1,20 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { Bell, Heart, UserPlus, MessageCircle, CornerDownRight, Star } from "lucide-react";
+import { Bell, Heart, UserPlus, MessageCircle, CornerDownRight, Star, DoorOpen, Radio, Repeat2 } from "lucide-react";
 import Link from "next/link";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 
 interface Notification {
   id: string;
-  type: "follow" | "like" | "comment" | "reply" | "comment_like" | "explore";
+  type:
+    | "follow" | "like" | "comment" | "reply" | "comment_like" | "message_like" | "explore"
+    | "repost" | "channel_join" | "channel_join_request" | "channel_live";
   read: boolean;
   created_at: string;
   trade_id: string | null;
   post_id: string | null;
+  room?: { name: string | null; slug: string | null } | null;
   actor: {
     handle: string;
     avatar_url: string;
@@ -64,6 +67,9 @@ export default function NotificationBell() {
     if (type === "follow") return <UserPlus className="w-3.5 h-3.5 text-[var(--green)]" />;
     if (type === "explore") return <Star className="w-3.5 h-3.5 text-yellow-400 fill-current" />;
     if (type === "reply") return <CornerDownRight className="w-3.5 h-3.5 text-blue-400" />;
+    if (type === "channel_join" || type === "channel_join_request") return <DoorOpen className="w-3.5 h-3.5 text-[var(--green)]" />;
+    if (type === "channel_live") return <Radio className="w-3.5 h-3.5 text-red-500" />;
+    if (type === "repost") return <Repeat2 className="w-3.5 h-3.5 text-[var(--green)]" />;
     return <MessageCircle className="w-3.5 h-3.5 text-blue-400" />;
   }
 
@@ -73,9 +79,25 @@ export default function NotificationBell() {
     if (n.type === "like") return "liked your trade";
     if (n.type === "follow") return "started following you";
     if (n.type === "explore") return "You're featured on Explore right now";
+    if (n.type === "message_like") return "liked your message";
+    if (n.type === "channel_live") return `is live in ${n.room?.name ? `“${n.room.name}”` : "a channel"}`;
+    if (n.type === "channel_join") return `joined ${n.room?.name ? `“${n.room.name}”` : "your channel"}`;
+    if (n.type === "channel_join_request") return `asked to join ${n.room?.name ? `“${n.room.name}”` : "your channel"}`;
+    if (n.type === "repost" && !n.trade_id && n.post_id) return "reposted your post";
+    if (n.type === "repost") return "reposted your trade";
     if (n.type === "reply") return "replied to you";
     if (n.type === "comment" && !n.trade_id && n.post_id) return "commented on your post";
     return "commented on your trade";
+  }
+
+  function href(n: Notification) {
+    // Channel notifications go to the channel — join requests straight to
+    // Manage, the only place they can be approved.
+    if (n.room?.slug && (n.type === "channel_join" || n.type === "channel_join_request" || n.type === "channel_live")) {
+      return `/rooms/${n.room.slug}${n.type === "channel_join_request" ? "/manage" : ""}`;
+    }
+    if (n.type === "explore" || n.post_id) return "/feed";
+    return `/profile/${n.actor?.handle}`;
   }
 
   return (
@@ -112,7 +134,7 @@ export default function NotificationBell() {
                 return (
                   <Link
                     key={n.id}
-                    href={isExplore || n.post_id ? "/feed" : `/profile/${n.actor?.handle}`}
+                    href={href(n)}
                     onClick={() => setOpen(false)}
                     className={`flex items-start gap-3 px-4 py-3 border-b border-[var(--border)] last:border-0 hover:bg-white/5 transition-colors ${!n.read ? "bg-[var(--green)]/5" : ""}`}
                   >
