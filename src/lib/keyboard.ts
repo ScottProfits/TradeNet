@@ -36,8 +36,12 @@ function visibleBottomFor(kbHeight: number) {
 function reveal(el: HTMLElement) {
   const vv = window.visualViewport;
   if (!vv || !el.isConnected || document.activeElement !== el) return false;
-  const kb = window.innerHeight - vv.height;
+  let kb = window.innerHeight - vv.height;
   if (kb > 100) lastKeyboardHeight = kb;
+  // Focused on a phone but the keyboard hasn't finished opening yet — plan for
+  // where it will be, so we don't have to move again once it's up.
+  else if (window.matchMedia?.("(pointer: coarse)").matches) kb = keyboardHeightGuess();
+  else kb = 0;
   const rect = el.getBoundingClientRect();
   // Position on screen = layout position minus how far iOS has panned the
   // view. (Use pageTop - scrollY, not offsetTop: in the app's WKWebView
@@ -45,13 +49,20 @@ function reveal(el: HTMLElement) {
   const panned = Math.max(0, vv.pageTop - window.scrollY);
   const bottomOnScreen = rect.bottom - panned;
   // The visual viewport already stops above the keyboard's ↑ ↓ ✓ bar.
-  const visibleBottom = vv.height - MARGIN;
+  const visibleBottom = window.innerHeight - kb - MARGIN;
   if (bottomOnScreen <= visibleBottom) return false;
   const sp = scrollParent(el);
   const delta = bottomOnScreen - visibleBottom;
   if (sp) sp.scrollBy({ top: delta, behavior: "auto" });
   else window.scrollBy({ top: delta, behavior: "auto" });
   return true;
+}
+
+/** Correct the field's position right now, synchronously — call from a layout
+ *  effect when content above it changes, so the fix lands in the same frame
+ *  and the user never sees it hidden. */
+export function revealNow(el: HTMLElement | null) {
+  if (el) reveal(el);
 }
 
 let stopActive: (() => void) | null = null;

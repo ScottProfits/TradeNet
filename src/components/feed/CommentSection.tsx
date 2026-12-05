@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useLayoutEffect } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { Send, CornerDownRight, Heart, Mic, Square, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import SafeAvatar from "@/components/ui/SafeAvatar";
 import VoiceNote from "@/components/feed/VoiceNote";
 import { supabase } from "@/lib/supabase";
 import { extFor, voiceRecordingSupported } from "@/lib/voice";
-import { keepAboveKeyboard, focusAboveKeyboard } from "@/lib/keyboard";
+import { keepAboveKeyboard, focusAboveKeyboard, revealNow } from "@/lib/keyboard";
 import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Comment {
@@ -182,11 +182,6 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
         setComments(d);
         setLoading(false);
         onCountLoaded?.(d.length);
-        // The comments just pushed the composer down — if it's focused (thread
-        // opened via the keyboard button), bring it back above the keyboard.
-        requestAnimationFrame(() => {
-          if (inputRef.current && document.activeElement === inputRef.current) keepAboveKeyboard(inputRef.current);
-        });
         if (d.length) {
           const ids = d.map((c) => c.id).join(",");
           fetch(`/api/comment-likes?commentIds=${ids}`)
@@ -195,6 +190,13 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
         }
       });
   }, [entityId, paramKey]);
+
+  // The comments just pushed the composer down — if it's focused (thread
+  // opened via the keyboard button), put it back above the keyboard before
+  // this frame is painted, so there's no visible bounce.
+  useLayoutEffect(() => {
+    if (!loading) revealNow(inputRef.current);
+  }, [loading]);
 
   const startReply = useCallback((commentId: string, handle: string, topLevelId: string) => {
     setReplyTo({ id: commentId, handle, topLevelId });
