@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
-import { Send, Hash, Lock, Plus, Users, Trash2, Flag, ImagePlus, Mic, X, ChevronLeft, Megaphone, Pencil, Share2, Ban, Pin, PinOff } from "lucide-react";
+import { Send, Hash, Lock, Plus, Users, Trash2, Flag, ImagePlus, Mic, X, ChevronLeft, Megaphone, Pencil, Share2, Ban, Pin, PinOff, Loader2 } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
@@ -113,6 +113,9 @@ function RoomPageInner() {
     return desktop ? (cachedShell?.channels?.[0]?.id ?? null) : null;
   });
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Which topic's messages have arrived — until then show a spinner rather
+  // than "No messages yet", which flashed on every topic open.
+  const [loadedChannel, setLoadedChannel] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
@@ -247,7 +250,10 @@ function RoomPageInner() {
 
   const fetchMessages = useCallback(async (channelId: string, opts?: { silent?: boolean }) => {
     const res = await fetch(`/api/channels/${channelId}/messages`);
-    if (!res.ok) return;
+    if (!res.ok) {
+      setLoadedChannel(channelId);
+      return;
+    }
     const data = await res.json();
     const wasNearBottom =
       !scrollRef.current ||
@@ -256,6 +262,7 @@ function RoomPageInner() {
     const hasNew = newLast !== lastIdRef.current;
     lastIdRef.current = newLast;
     setMessages(data.messages);
+    setLoadedChannel(channelId);
     if ((!opts?.silent || (hasNew && wasNearBottom)))
       setTimeout(() => bottomRef.current?.scrollIntoView({ block: "end" }), 40);
   }, []);
@@ -266,6 +273,7 @@ function RoomPageInner() {
     if (!activeChannel || !canParticipate) return;
     lastIdRef.current = null;
     setMessages([]);
+    setLoadedChannel(null);
     setTypingUsers([]);
     fetchMessages(activeChannel);
     const t = setInterval(() => fetchMessages(activeChannel, { silent: true }), 4000);
@@ -569,7 +577,12 @@ function RoomPageInner() {
     }
   }
 
-  if (loading) return <p className="text-gray-500 text-sm text-center pt-20">Loading...</p>;
+  if (loading)
+    return (
+      <div className="flex justify-center pt-24 text-gray-500">
+        <Loader2 className="w-7 h-7 animate-spin" aria-label="Loading channel" />
+      </div>
+    );
   if (!room) return <p className="text-gray-500 text-sm text-center pt-20">Room not found.</p>;
 
   const paid = !!room.price_cents && room.price_cents > 0;
@@ -817,7 +830,14 @@ function RoomPageInner() {
               </div>
             )}
             <div key={activeChannel} ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
-              {messages.length === 0 && <p className="text-center text-gray-600 text-sm pt-8">No messages yet — say hi.</p>}
+              {messages.length === 0 && loadedChannel !== activeChannel && (
+                <div className="flex justify-center pt-10 text-gray-500">
+                  <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading messages" />
+                </div>
+              )}
+              {messages.length === 0 && loadedChannel === activeChannel && (
+                <p className="text-center text-gray-600 text-sm pt-8">No messages yet — say hi.</p>
+              )}
               {messages.map((m) => {
                 const mine = m.sender_id === userId;
                 if (m.hidden) return null;
