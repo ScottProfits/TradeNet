@@ -720,14 +720,34 @@ function ProfilePageInner() {
 
         {/* Stats row */}
         <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 mt-5 pt-5 border-t border-[var(--border)]">
-          <button onClick={() => openModal("followers")} className="text-center hover:opacity-75 transition-opacity">
-            <p className="font-bold text-white text-base sm:text-lg">{followerCount.toLocaleString()}</p>
-            <p className="text-[10px] sm:text-xs text-gray-500">Followers</p>
-          </button>
-          <button onClick={() => openModal("following")} className="text-center hover:opacity-75 transition-opacity">
-            <p className="font-bold text-white text-base sm:text-lg">{data.followingCount.toLocaleString()}</p>
-            <p className="text-[10px] sm:text-xs text-gray-500">Following</p>
-          </button>
+          {/* Followers / Following get their own standout style — rounded,
+              heavy numerals with a soft glow and spaced green labels. */}
+          {([
+            ["followers", followerCount, "Followers"],
+            ["following", data.followingCount, "Following"],
+          ] as const).map(([kind, count, label]) => (
+            <button
+              key={kind}
+              onClick={() => openModal(kind)}
+              className="text-center active:scale-95 hover:opacity-80 transition-all"
+            >
+              <p
+                className="text-[22px] sm:text-2xl font-black leading-none tabular-nums tracking-tight bg-gradient-to-b from-white to-gray-300 bg-clip-text text-transparent"
+                style={{
+                  fontFamily: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
+                  filter: "drop-shadow(0 0 10px rgba(255,255,255,0.18))",
+                }}
+              >
+                {count.toLocaleString()}
+              </p>
+              <p
+                className="mt-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--green)]/85"
+                style={{ fontFamily: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif' }}
+              >
+                {label}
+              </p>
+            </button>
+          ))}
           <div className="text-center">
             <p className="font-bold text-white text-base sm:text-lg">{trades.length}</p>
             <p className="text-[10px] sm:text-xs text-gray-500">Trades</p>
