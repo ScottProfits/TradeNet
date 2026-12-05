@@ -132,7 +132,7 @@ export default function PostCard({ post, onDelete, autoPlayVideo = false, repost
 
   return (
     <div
-      className="glass-card rounded-2xl p-3 sm:p-4 space-y-3"
+      className="feed-card rounded-2xl p-3 sm:p-4 space-y-3"
     >
       {repostedBy && <RepostBanner by={repostedBy} />}
       {/* Header */}

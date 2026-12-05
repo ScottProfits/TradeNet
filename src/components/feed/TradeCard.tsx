@@ -150,7 +150,7 @@ export default function TradeCard({ trade, trader, imageUrl, avatarUrl, strategy
 
   return (
     <div
-      className={clsx("glass-card rounded-2xl p-3 sm:p-4 space-y-3 transition-opacity", deleting && "opacity-40 pointer-events-none")}
+      className={clsx("feed-card rounded-2xl p-3 sm:p-4 space-y-3 transition-opacity", !positive && "feed-card-loss", deleting && "opacity-40 pointer-events-none")}
     >
       {repostedBy && <RepostBanner by={repostedBy} />}
       <div className="flex items-start gap-3">
