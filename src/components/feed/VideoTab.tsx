@@ -6,6 +6,7 @@ import TradeCard from "@/components/feed/TradeCard";
 import PostCard from "@/components/feed/PostCard";
 import { realTradeToCardProps, RealTrade, RealPost } from "@/lib/tradeCardProps";
 import { demoVideoItems } from "@/lib/demoData";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 type VideoItem = ({ type: "trade" } & RealTrade) | ({ type: "post" } & RealPost);
 
@@ -37,10 +38,8 @@ export default function VideoTab({ followingOnly = false }: { followingOnly?: bo
 
   if (loading) {
     return (
-      <div className="space-y-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="h-64 bg-[var(--card)] rounded-2xl animate-pulse" />
-        ))}
+      <div className="flex justify-center pt-12">
+        <CandleLoader size={28} label="Loading videos" />
       </div>
     );
   }

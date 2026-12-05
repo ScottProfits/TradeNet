@@ -115,10 +115,17 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
           muted
           loop
           playsInline
+          // Metadata arrives before any frame is drawn, so hiding the loader
+          // then left an empty box — wait for an actual picture.
           onLoadedData={() => setFrameReady(true)}
-          // Low Power Mode blocks autoplay and stops after metadata — the
-          // poster shows then, so don't leave the spinner up forever.
-          onLoadedMetadata={() => setFrameReady(true)}
+          onPlaying={() => setFrameReady(true)}
+          onTimeUpdate={() => setFrameReady(true)}
+          // Low Power Mode blocks autoplay and stops after metadata — show the
+          // poster then (after a grace period), so the loader can't stick.
+          onLoadedMetadata={() => {
+            if (poster) setFrameReady(true);
+            else setTimeout(() => { if (videoRef.current?.paused) setFrameReady(true); }, 4000);
+          }}
           onError={() => setFrameReady(true)}
         />
         {!frameReady && (
