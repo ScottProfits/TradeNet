@@ -201,7 +201,7 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
     setReplyTo({ id: commentId, handle, topLevelId });
     setText(`@${handle} `);
     setTimeout(() => {
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
       keepAboveKeyboard(inputRef.current);
     }, 50);
   }, []);

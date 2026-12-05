@@ -31,7 +31,13 @@ function reveal(el: HTMLElement) {
   const keyboardUp = window.innerHeight - vv.height > 100;
   const visibleBottom = vv.offsetTop + vv.height - MARGIN - (keyboardUp ? KEYBOARD_TOOLBAR : 0);
   let delta = 0;
-  if (rect.bottom > visibleBottom) delta = rect.bottom - visibleBottom;
+  if (keyboardUp) {
+    // Sit the field right on top of the keyboard. iOS's own focus scrolling
+    // often overshoots and parks it near the top of the screen with other
+    // posts between it and the keyboard — pull it back down too.
+    delta = rect.bottom - visibleBottom;
+    if (rect.top - delta < visibleTop) delta = rect.top - visibleTop; // taller than the space
+  } else if (rect.bottom > visibleBottom) delta = rect.bottom - visibleBottom;
   else if (rect.top < visibleTop) delta = rect.top - visibleTop;
   if (Math.abs(delta) < 1) return;
   const sp = scrollParent(el);
