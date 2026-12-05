@@ -25,9 +25,9 @@ export default function LiveTicker() {
   const doubled = [...items, ...items]; // duplicate for seamless loop
 
   return (
-    <div className="w-full overflow-hidden glass-card rounded-2xl py-2 relative">
-      <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[var(--card)] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--card)] to-transparent z-10 pointer-events-none" />
+    <div className="w-full overflow-hidden feed-card rounded-2xl py-2 relative">
+      <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#1a1d27] to-transparent z-10 rounded-l-2xl pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#1a1d27] to-transparent z-10 rounded-r-2xl pointer-events-none" />
       <div
         ref={trackRef}
         className="flex gap-6 animate-ticker whitespace-nowrap"

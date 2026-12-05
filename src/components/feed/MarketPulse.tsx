@@ -48,10 +48,10 @@ export default function MarketPulse() {
   const { marketStatus: ms, todayEvents } = data;
 
   return (
-    <div className="glass-card rounded-2xl overflow-hidden mb-4">
+    <div className="feed-card rounded-2xl overflow-hidden mb-4">
 
       {/* Market clocks */}
-      <div className="grid grid-cols-3 divide-x divide-[var(--border)]">
+      <div className="grid grid-cols-3 divide-x divide-white/[0.06]">
         {[
           { name: "Tokyo", time: ms.tokyoTime, open: ms.isTokyoOpen, flag: "🇯🇵" },
           { name: "London", time: ms.lonTime, open: ms.isLondonOpen, flag: "🇬🇧" },
@@ -71,7 +71,7 @@ export default function MarketPulse() {
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--border)] bg-[var(--bg)]">
+      <div className="flex items-center justify-between px-4 py-2.5 border-t border-white/[0.06] bg-black/20">
         <div className="flex items-center gap-2">
           {ms.openMarkets.length > 0 ? (
             <span className="flex items-center gap-1.5 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold px-2.5 py-1 rounded-full">

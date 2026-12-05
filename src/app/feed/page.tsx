@@ -431,10 +431,10 @@ function FeedPageInner() {
       onClick={() => setFollowingOnly((v) => !v)}
       className="flex items-center gap-0.5 text-[9px] font-medium px-1.5 py-0.5 rounded-full border transition-colors"
       style={followingOnly
-        ? { background: "rgba(0,200,150,0.15)", borderColor: "rgba(0,200,150,0.4)", color: "#00C896" }
-        : { background: "transparent", borderColor: "var(--border)", color: "rgba(255,255,255,0.5)" }}
+        ? { background: "rgba(0,200,150,0.15)", borderColor: "rgba(0,200,150,0.5)", color: "#00C896", boxShadow: "0 0 12px -3px rgba(0,200,150,0.7)" }
+        : { background: "linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))", borderColor: "rgba(255,255,255,0.10)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.7)" }}
     >
-      <Users className="w-2.5 h-2.5" />
+      <Users className="w-2.5 h-2.5 text-[var(--green)]" />
       Following only
     </button>
   );
@@ -443,9 +443,9 @@ function FeedPageInner() {
     <Link
       href="/rooms"
       className="flex items-center gap-0.5 text-[9px] font-medium px-1.5 py-0.5 rounded-full border transition-colors"
-      style={{ background: "transparent", borderColor: "var(--border)", color: "rgba(255,255,255,0.5)" }}
+      style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))", borderColor: "rgba(255,255,255,0.10)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.7)" }}
     >
-      <Hash className="w-2.5 h-2.5" />
+      <Hash className="w-2.5 h-2.5 text-[var(--green)]" />
       Channels
     </Link>
   );
@@ -472,13 +472,7 @@ function FeedPageInner() {
 
         {/* Tabs */}
         <div
-          className="flex gap-1 rounded-2xl p-1"
-          style={{
-            background: "rgba(255,255,255,0.04)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            border: "1px solid rgba(255,255,255,0.07)",
-          }}
+          className="feed-card flex gap-1 rounded-2xl p-1"
         >
           {(["feed", "explore", "video"] as const).map((t) => (
             <button
