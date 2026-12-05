@@ -31,6 +31,7 @@ interface TradeDetail {
   strategy: string | null;
   source: string | null;
   likes_count: number;
+  liked_by_me?: boolean;
   comments_count: number;
   created_at: string;
   user_id: string;
@@ -62,7 +63,7 @@ export default function TradePage() {
   const cachedTrade = peekCache<TradeDetail>(`trade:${id}`);
   const { data: fetchedTrade, loading: tradeLoading } = useCachedFetch<TradeDetail>(`trade:${id}`, `/api/trades/${id}`);
   const trade = fetchedTrade ?? cachedTrade ?? null;
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(!!cachedTrade?.liked_by_me);
   const [likeCount, setLikeCount] = useState(cachedTrade?.likes_count ?? 0);
   const [commentCount, setCommentCount] = useState(cachedTrade?.comments_count ?? 0);
   const [showChart, setShowChart] = useState(true);
@@ -70,6 +71,7 @@ export default function TradePage() {
   useEffect(() => {
     if (fetchedTrade) {
       setLikeCount(fetchedTrade.likes_count ?? 0);
+      setLiked(!!fetchedTrade.liked_by_me);
       setCommentCount(fetchedTrade.comments_count ?? 0);
     }
   }, [fetchedTrade]);

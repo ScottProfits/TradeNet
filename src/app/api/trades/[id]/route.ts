@@ -4,13 +4,19 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { data: trade } = await supabase
-    .from("trades")
-    .select(`*, profiles!trades_user_id_fkey(id, handle, full_name, avatar_url, verified, brokerage)`)
-    .eq("id", id)
-    .single();
+  const { userId } = await auth();
+  const [{ data: trade }, { data: myLike }] = await Promise.all([
+    supabase
+      .from("trades")
+      .select(`*, profiles!trades_user_id_fkey(id, handle, full_name, avatar_url, verified, brokerage)`)
+      .eq("id", id)
+      .single(),
+    userId
+      ? supabaseAdmin.from("likes").select("trade_id").eq("user_id", userId).eq("trade_id", id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
   if (!trade) return new Response("Not found", { status: 404 });
-  return Response.json(trade);
+  return Response.json({ ...trade, liked_by_me: !!myLike });
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
