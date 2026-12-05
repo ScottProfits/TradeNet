@@ -117,3 +117,16 @@ body {
 html.native-app .web-only {
   display: none !important;
 }
+
+/* CandleLoader — three green candles stepping up in sequence. */
+@keyframes candle-rise {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.35; }
+  45%, 60% { transform: scaleY(1); opacity: 1; }
+}
+.candle-loader-candle {
+  transform-origin: bottom;
+  animation: candle-rise 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .candle-loader-candle { animation-duration: 2.4s; }
+}

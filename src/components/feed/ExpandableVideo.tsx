@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Play, Pause, Loader2 } from "lucide-react";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface ExpandableVideoProps {
   src: string;
@@ -121,8 +122,8 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
           onError={() => setFrameReady(true)}
         />
         {!frameReady && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-lg pointer-events-none text-white/80">
-            <Loader2 className="w-7 h-7 animate-spin" aria-label="Loading video" />
+          <div className="absolute inset-0 flex items-center justify-center bg-black/80 rounded-lg pointer-events-none">
+            <CandleLoader size={32} label="Loading video" />
           </div>
         )}
         {/* Transparent tap-catcher: iOS WebKit toggles play/pause on a tapped
