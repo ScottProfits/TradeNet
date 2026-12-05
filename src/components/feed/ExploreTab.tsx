@@ -9,6 +9,7 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { clsx } from "clsx";
 import { demoExplore } from "@/lib/demoData";
 import { WEB_ONLY } from "@/lib/paidContent";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Trader {
   id: string;
@@ -56,11 +57,7 @@ function Avatar({ url, handle, size = 10 }: { url: string; handle: string; size?
 
 function SkeletonList({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="space-y-2">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-14 bg-[var(--card)] rounded-xl animate-pulse" />
-      ))}
-    </div>
+    <div className="flex justify-center" style={{ paddingBlock: Math.min(48, rows * 12) }}><CandleLoader size={24} /></div>
   );
 }
 
@@ -250,9 +247,7 @@ export default function ExploreTab() {
             <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-yellow-400 transition-colors" />
           </Link>
           {loading ? (
-            <div className="grid grid-cols-2 gap-3">
-              {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-20 bg-[var(--card)] rounded-xl animate-pulse" />)}
-            </div>
+            <div className="flex justify-center py-8"><CandleLoader size={24} /></div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {data!.hotStrategies.map((s) => (
@@ -285,9 +280,7 @@ export default function ExploreTab() {
           <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-orange-400 transition-colors" />
         </Link>
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            {Array.from({ length: 10 }).map((_, i) => <div key={i} className="h-16 bg-[var(--card)] rounded-xl animate-pulse" />)}
-          </div>
+          <div className="flex justify-center py-8"><CandleLoader size={24} /></div>
         ) : (data?.trending?.length ?? 0) === 0 ? (
           <p className="text-gray-600 text-sm">No trades posted yet this week.</p>
         ) : (

@@ -9,6 +9,7 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import PullToRefresh from "@/components/ui/PullToRefresh";
 import { demoNotifications } from "@/lib/demoData";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Notification {
   id: string;
@@ -145,19 +146,7 @@ function NotificationsPageInner() {
       </div>
 
       {loading ? (
-        <div className="space-y-3">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="glass-card rounded-2xl p-4 animate-pulse">
-              <div className="flex gap-3">
-                <div className="w-10 h-10 rounded-full bg-white/5" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-3 bg-white/5 rounded w-3/4" />
-                  <div className="h-2 bg-white/5 rounded w-1/4" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <div className="flex justify-center py-12"><CandleLoader size={28} /></div>
       ) : notifs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">

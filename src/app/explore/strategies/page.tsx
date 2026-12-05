@@ -7,6 +7,7 @@ import { useAuth } from "@clerk/nextjs";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import BackButton from "@/components/ui/BackButton";
 import { demoExplore } from "@/lib/demoData";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface HotStrategy { name: string; count: number; winRate: number; avgPnl: number; }
 
@@ -111,11 +112,7 @@ function StrategiesPageInner() {
       </div>
 
       {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-20 bg-[var(--card)] rounded-xl animate-pulse" />
-          ))}
-        </div>
+        <div className="flex justify-center py-12"><CandleLoader size={28} /></div>
       ) : strategies.length === 0 ? (
         <p className="text-gray-500 text-sm py-12 text-center">No strategy data yet this week.</p>
       ) : (
@@ -177,9 +174,7 @@ function StrategiesPageInner() {
             <div className="overflow-y-auto flex-1 p-4 space-y-3">
               <p className="text-xs text-gray-600 uppercase tracking-widest font-semibold mb-2">Top Traders Using This Strategy</p>
               {usersLoading ? (
-                Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-16 bg-[var(--bg)] rounded-xl animate-pulse" />
-                ))
+                <div className="flex justify-center py-8"><CandleLoader size={24} /></div>
               ) : users.length === 0 ? (
                 <p className="text-gray-500 text-sm text-center py-8">No traders found for this strategy.</p>
               ) : (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Flame } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
 import { demoExplore } from "@/lib/demoData";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface TrendingTicker { ticker: string; count: number; }
 
@@ -39,11 +40,7 @@ function TrendingPageInner() {
       </div>
 
       {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} className="h-20 bg-[var(--card)] rounded-xl animate-pulse" />
-          ))}
-        </div>
+        <div className="flex justify-center py-12"><CandleLoader size={28} /></div>
       ) : trending.length === 0 ? (
         <p className="text-gray-500 text-sm py-12 text-center">No trades posted yet this week.</p>
       ) : (

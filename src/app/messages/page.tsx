@@ -8,6 +8,7 @@ import SafeAvatar from "@/components/ui/SafeAvatar";
 import BackButton from "@/components/ui/BackButton";
 import DeleteSheet from "@/components/ui/DeleteSheet";
 import { useCachedFetch } from "@/lib/useCachedFetch";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Conversation {
   id: string;
@@ -67,17 +68,7 @@ export default function MessagesPage() {
       <div className="max-w-xl mx-auto space-y-4">
         <BackButton iconOnly className="text-gray-400 hover:text-white transition-colors" />
         <h1 className="text-2xl font-bold text-white">Messages</h1>
-        <div className="glass-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 p-4">
-              <div className="w-11 h-11 rounded-full bg-white/5 animate-pulse" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3 w-28 rounded bg-white/5 animate-pulse" />
-                <div className="h-3 w-40 rounded bg-white/5 animate-pulse" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <div className="flex justify-center py-12"><CandleLoader size={28} /></div>
       </div>
     );
   }

@@ -17,6 +17,7 @@ import { Plus, Users, Hash } from "lucide-react";
 import { useNavVisibility } from "@/contexts/NavVisibilityContext";
 import { realTradeToCardProps, RealTrade, RealPost } from "@/lib/tradeCardProps";
 import type { Reposter } from "@/components/feed/Repost";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 type RepostMeta = { repostedBy?: Reposter; repostId?: string; sortAt?: string };
 type FeedItem = (({ type: "trade" } & RealTrade) | ({ type: "post" } & RealPost)) & RepostMeta;
@@ -62,6 +63,25 @@ export default function FeedPage() {
   );
 }
 
+// A weak signal can leave a fetch hanging forever, or drop it — give each
+// feed request a time limit and one retry before calling it failed.
+async function fetchJson<T>(url: string, fallback: T): Promise<{ data: T; ok: boolean }> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15_000);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (res.ok) return { data: (await res.json()) as T, ok: true };
+      if (res.status < 500) return { data: fallback, ok: true }; // not a network problem
+    } catch {
+      /* timed out or network error — retry once */
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return { data: fallback, ok: false };
+}
+
 function FeedPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -69,6 +89,7 @@ function FeedPageInner() {
   const [feedItems, setFeedItems] = useState<FeedItem[]>(feedCache.items);
   const [followingItems, setFollowingItems] = useState<FeedItem[]>(feedCache.following);
   const [feedLoading, setFeedLoading] = useState(feedCache.items.length === 0);
+  const [feedError, setFeedError] = useState(false);
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
   const [myReposts, setMyReposts] = useState<Set<string>>(new Set());
 
@@ -175,13 +196,21 @@ function FeedPageInner() {
     }
     try {
       const [tradesRes, postsRes, repostsRes] = await Promise.all([
-        fetch("/api/trades"),
-        fetch("/api/posts"),
-        fetch("/api/reposts"),
+        fetchJson<RealTrade[]>("/api/trades", []),
+        fetchJson<RealPost[]>("/api/posts", []),
+        fetchJson<Parameters<typeof repostToFeedItem>[0][]>("/api/reposts", []),
       ]);
-      const trades: RealTrade[] = tradesRes.ok ? await tradesRes.json() : [];
-      const posts: RealPost[] = postsRes.ok ? await postsRes.json() : [];
-      const rawReposts = repostsRes.ok ? await repostsRes.json() : [];
+      // Trades and posts are the feed itself — if both failed, say so (and
+      // keep whatever was already on screen) instead of showing a blank page.
+      if (!tradesRes.ok && !postsRes.ok) {
+        setFeedError(true);
+        setFeedLoading(false);
+        return;
+      }
+      setFeedError(false);
+      const trades = tradesRes.data;
+      const posts = postsRes.data;
+      const rawReposts = repostsRes.data;
       const reposts: FeedItem[] = rawReposts.map(repostToFeedItem);
       mergeMineFromReposts(rawReposts, setMyReposts);
 
@@ -196,7 +225,9 @@ function FeedPageInner() {
       feedPostsCursorRef.current = oldestOf(posts);
       feedTradesHasMoreRef.current = trades.length === PAGE_SIZE;
       feedPostsHasMoreRef.current = posts.length === PAGE_SIZE;
-    } catch { /* silently fail */ }
+    } catch {
+      setFeedError(true);
+    }
     setFeedLoading(false);
   }, [isDemo]);
 
@@ -293,6 +324,19 @@ function FeedPageInner() {
   }, []);
 
   useEffect(() => { loadFeed(); loadFollowing(); }, [loadFeed, loadFollowing]);
+
+  // After a failed load, try again as soon as the connection comes back or
+  // the app returns to the foreground.
+  useEffect(() => {
+    if (!feedError) return;
+    const retry = () => { if (document.visibilityState === "visible") void loadFeed(); };
+    window.addEventListener("online", retry);
+    document.addEventListener("visibilitychange", retry);
+    return () => {
+      window.removeEventListener("online", retry);
+      document.removeEventListener("visibilitychange", retry);
+    };
+  }, [feedError, loadFeed]);
 
   // Single observer for the "load more" sentinel at the bottom of whichever
   // list is currently rendered — the callback always dispatches to the
@@ -485,11 +529,17 @@ function FeedPageInner() {
                     <div ref={sentinelRef} />
                   </>
             ) : feedLoading ? (
-              <>
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="glass-card rounded-2xl h-40 animate-pulse" />
-                ))}
-              </>
+              <div className="flex justify-center py-12"><CandleLoader size={28} /></div>
+            ) : feedError && feedItems.length === 0 ? (
+              <div className="glass-card rounded-2xl p-8 text-center space-y-3">
+                <p className="text-gray-400 text-sm">Couldn&apos;t load the feed. Check your connection.</p>
+                <button
+                  onClick={() => { setFeedError(false); setFeedLoading(true); void loadFeed(); }}
+                  className="px-4 py-2 rounded-full text-sm font-semibold bg-[var(--green)]/15 text-[var(--green)] border border-[var(--green)]/30"
+                >
+                  Try again
+                </button>
+              </div>
             ) : (
               <>
                 {feedItems.filter((item) => !deletedIds.has(item.id)).map(renderItem)}

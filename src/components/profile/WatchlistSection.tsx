@@ -207,9 +207,7 @@ export default function WatchlistSection({ handle, isOwner, open, onClose }: Pro
         {/* Content */}
         <div className="overflow-y-auto flex-1">
           {loading ? (
-            <div className="space-y-3 p-4">
-              {[1, 2, 3].map((i) => <div key={i} className="h-20 bg-white/5 rounded-xl animate-pulse" />)}
-            </div>
+            <div className="flex justify-center py-10"><CandleLoader size={24} /></div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
               <TrendingUp className="w-8 h-8 text-gray-700 mb-3" />

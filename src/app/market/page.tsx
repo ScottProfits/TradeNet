@@ -1,6 +1,7 @@
 "use client";
 import { Clock, AlertTriangle, Newspaper } from "lucide-react";
 import { useCachedFetch } from "@/lib/useCachedFetch";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface CalendarEvent {
   date: string;
@@ -80,11 +81,7 @@ export default function MarketPage() {
 
   if (!data) {
     return (
-      <div className="max-w-3xl mx-auto space-y-4">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="glass-card rounded-2xl h-20 animate-pulse" />
-        ))}
-      </div>
+      <div className="flex justify-center pt-24"><CandleLoader size={28} /></div>
     );
   }
 
