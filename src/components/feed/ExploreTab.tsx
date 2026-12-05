@@ -95,7 +95,7 @@ export default function ExploreTab() {
     <div className="space-y-8">
 
       {/* Leaderboard */}
-      <Link href="/leaderboard" className="flex items-center gap-3 glass-card rounded-2xl p-4 hover:border-[var(--green)]/40 transition-colors group">
+      <Link href="/leaderboard" className="flex items-center gap-3 feed-card rounded-2xl p-4 hover:border-[var(--green)]/40 transition-colors group">
         <Trophy className="w-5 h-5 text-yellow-400 shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-white text-sm">Leaderboard</p>
@@ -119,7 +119,7 @@ export default function ExploreTab() {
                 <Link
                   key={c.id}
                   href={`/rooms/${c.slug}`}
-                  className={clsx(paid && WEB_ONLY, "flex items-center gap-3 glass-card rounded-2xl p-3 hover:border-[var(--green)]/40 transition-colors group")}
+                  className={clsx(paid && WEB_ONLY, "flex items-center gap-3 feed-card rounded-2xl p-3 hover:border-[var(--green)]/40 transition-colors group")}
                 >
                   <SafeAvatar src={c.avatar_url} alt={c.name} initials={c.name} className="w-11 h-11 rounded-xl text-sm shrink-0" />
                   <div className="flex-1 min-w-0">
@@ -153,7 +153,7 @@ export default function ExploreTab() {
           <div className="space-y-2">
             {data!.topToday.map((entry, i) => (
               <Link key={entry.profile.id} href={`/profile/${entry.profile.handle}`}
-                className="flex items-center gap-3 glass-card rounded-2xl p-3 hover:border-yellow-400/40 transition-colors group">
+                className="flex items-center gap-3 feed-card rounded-2xl p-3 hover:border-yellow-400/40 transition-colors group">
                 <span className="text-gray-600 font-mono text-sm w-4 text-center">{i + 1}</span>
                 <Avatar url={entry.profile.avatar_url} handle={entry.profile.handle} />
                 <div className="flex-1 min-w-0">
@@ -185,7 +185,7 @@ export default function ExploreTab() {
           <div className="space-y-2">
             {data!.mostImproved.map((entry, i) => (
               <Link key={entry.profile.id} href={`/profile/${entry.profile.handle}`}
-                className="flex items-center gap-3 glass-card rounded-2xl p-3 hover:border-[var(--green)]/40 transition-colors group">
+                className="flex items-center gap-3 feed-card rounded-2xl p-3 hover:border-[var(--green)]/40 transition-colors group">
                 <span className="text-gray-600 font-mono text-sm w-4 text-center">{i + 1}</span>
                 <Avatar url={entry.profile.avatar_url} handle={entry.profile.handle} />
                 <div className="flex-1 min-w-0">
@@ -213,7 +213,7 @@ export default function ExploreTab() {
           <div className="space-y-2">
             {data!.suggested.map((trader) => (
               <Link key={trader.id} href={`/profile/${trader.handle}`}
-                className="flex items-center gap-3 glass-card rounded-2xl p-3 hover:border-blue-400/40 transition-colors group">
+                className="flex items-center gap-3 feed-card rounded-2xl p-3 hover:border-blue-400/40 transition-colors group">
                 <Avatar url={trader.avatar_url} handle={trader.handle} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -254,7 +254,7 @@ export default function ExploreTab() {
                 <Link
                   key={s.name}
                   href={`/explore/strategies?strategy=${encodeURIComponent(s.name)}`}
-                  className="glass-card rounded-2xl p-3 space-y-1 hover:border-yellow-400/30 active:border-yellow-400/40 transition-colors"
+                  className="feed-card rounded-2xl p-3 space-y-1 hover:border-yellow-400/30 active:border-yellow-400/40 transition-colors"
                 >
                   <p className="font-semibold text-white text-sm truncate">{s.name}</p>
                   <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -287,7 +287,7 @@ export default function ExploreTab() {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {data!.trending.map(({ ticker, count }, i) => (
               <Link key={ticker} href={`/ticker/${ticker}`}
-                className="glass-card rounded-2xl p-3 flex flex-col items-center gap-1 hover:border-orange-400/40 transition-colors">
+                className="feed-card rounded-2xl p-3 flex flex-col items-center gap-1 hover:border-orange-400/40 transition-colors">
                 <span className="text-xs text-gray-500">#{i + 1}</span>
                 <span className="font-bold text-white text-lg">{ticker}</span>
                 <span className="text-xs text-gray-500">{count} {count === 1 ? "trade" : "trades"}</span>
@@ -309,7 +309,7 @@ export default function ExploreTab() {
           <div className="space-y-2">
             {data!.topTraders.map((trader, i) => (
               <Link key={trader.id} href={`/profile/${trader.handle}`}
-                className="flex items-center gap-4 glass-card rounded-2xl p-4 hover:border-[var(--green)]/50 transition-colors group">
+                className="flex items-center gap-4 feed-card rounded-2xl p-4 hover:border-[var(--green)]/50 transition-colors group">
                 <span className="text-gray-600 font-mono text-sm w-5 text-center">{i + 1}</span>
                 <Avatar url={trader.avatar_url} handle={trader.handle} />
                 <div className="flex-1 min-w-0">

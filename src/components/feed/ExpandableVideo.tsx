@@ -104,7 +104,7 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
 
   return (
     <>
-      <div className="relative w-full cursor-zoom-in">
+      <div className="relative w-full cursor-zoom-in bg-black rounded-lg overflow-hidden min-h-[120px]">
         <video
           ref={videoRef}
           src={src}
@@ -120,11 +120,12 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
           onLoadedData={() => setFrameReady(true)}
           onPlaying={() => setFrameReady(true)}
           onTimeUpdate={() => setFrameReady(true)}
-          // Low Power Mode blocks autoplay and stops after metadata — show the
-          // poster then (after a grace period), so the loader can't stick.
+          // Low Power Mode blocks autoplay and stops after metadata — give up
+          // waiting after a grace period, so the loader can't stick. (Don't
+          // count the poster as ready: iOS often doesn't draw it, which showed
+          // an empty box in the bubble's colour until the video popped in.)
           onLoadedMetadata={() => {
-            if (poster) setFrameReady(true);
-            else setTimeout(() => { if (videoRef.current?.paused) setFrameReady(true); }, 4000);
+            setTimeout(() => { if (videoRef.current?.paused) setFrameReady(true); }, 4000);
           }}
           onError={() => setFrameReady(true)}
         />

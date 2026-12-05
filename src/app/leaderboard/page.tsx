@@ -93,7 +93,7 @@ function LeaderboardPageInner() {
         ))}
       </div>
 
-      <div className="glass-card rounded-2xl overflow-hidden">
+      <div className="feed-card rounded-2xl overflow-hidden">
         {loading ? (
           <div className="flex justify-center py-16"><CandleLoader size={28} /></div>
         ) : data.length === 0 ? (

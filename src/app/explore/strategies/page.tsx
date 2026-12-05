@@ -121,7 +121,7 @@ function StrategiesPageInner() {
             <button
               key={s.name}
               onClick={() => openStrategy(s)}
-              className="w-full text-left glass-card rounded-2xl p-4 flex items-center gap-4 hover:border-yellow-400/40 transition-colors"
+              className="w-full text-left feed-card rounded-2xl p-4 flex items-center gap-4 hover:border-yellow-400/40 transition-colors"
             >
               <span className="text-gray-600 font-mono text-sm w-5 text-center shrink-0">{i + 1}</span>
               <div className="flex-1 min-w-0">
