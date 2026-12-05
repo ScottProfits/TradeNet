@@ -9,7 +9,7 @@ import SafeAvatar from "@/components/ui/SafeAvatar";
 import VoiceNote from "@/components/feed/VoiceNote";
 import { supabase } from "@/lib/supabase";
 import { extFor, voiceRecordingSupported } from "@/lib/voice";
-import { keepAboveKeyboard } from "@/lib/keyboard";
+import { keepAboveKeyboard, focusAboveKeyboard } from "@/lib/keyboard";
 import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Comment {
@@ -199,10 +199,7 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
   const startReply = useCallback((commentId: string, handle: string, topLevelId: string) => {
     setReplyTo({ id: commentId, handle, topLevelId });
     setText(`@${handle} `);
-    setTimeout(() => {
-      inputRef.current?.focus({ preventScroll: true });
-      keepAboveKeyboard(inputRef.current);
-    }, 50);
+    setTimeout(() => focusAboveKeyboard(inputRef.current), 50);
   }, []);
 
   function cancelReply() {

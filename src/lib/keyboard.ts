@@ -6,11 +6,7 @@
 // visual viewport (which does shrink) and nudge the field up once the
 // keyboard has settled.
 
-const MARGIN = 16;
-// iOS draws its form toolbar (↑ ↓ ✓) floating above the keyboard, on top of
-// the page, and the visual viewport doesn't shrink for it — so leave room
-// for it below the field, or the field ends up hidden behind the toolbar.
-const KEYBOARD_TOOLBAR = 64;
+const MARGIN = 12;
 
 function scrollParent(el: HTMLElement): HTMLElement | null {
   let p = el.parentElement;
@@ -22,72 +18,96 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
+// Last measured keyboard height (px), so a field can be placed before the
+// keyboard opens. Until we've seen one, guess from the screen size.
+let lastKeyboardHeight = 0;
+function keyboardHeightGuess() {
+  return lastKeyboardHeight || Math.round(window.innerHeight * 0.47);
+}
+
+function visibleBottomFor(kbHeight: number) {
+  return window.innerHeight - kbHeight - MARGIN;
+}
+
+// While the keyboard is up, iOS pans its own view to keep the focused field
+// visible and counter-moves any page scroll we make — so scrolling repeatedly
+// just ping-pongs the page. Correct at most once, and only if the field is
+// actually hidden behind the keyboard.
 function reveal(el: HTMLElement) {
   const vv = window.visualViewport;
-  if (!vv || !el.isConnected || document.activeElement !== el) return;
+  if (!vv || !el.isConnected || document.activeElement !== el) return false;
+  const kb = window.innerHeight - vv.height;
+  if (kb > 100) lastKeyboardHeight = kb;
   const rect = el.getBoundingClientRect();
-  const visibleTop = vv.offsetTop + MARGIN;
-  // Only reserve toolbar room when a keyboard is actually up (viewport shrunk).
-  const keyboardUp = window.innerHeight - vv.height > 100;
-  const visibleBottom = vv.offsetTop + vv.height - MARGIN - (keyboardUp ? KEYBOARD_TOOLBAR : 0);
-  let delta = 0;
-  if (keyboardUp) {
-    // Sit the field right on top of the keyboard. iOS's own focus scrolling
-    // often overshoots and parks it near the top of the screen with other
-    // posts between it and the keyboard — pull it back down too.
-    delta = rect.bottom - visibleBottom;
-    if (delta < 0 && delta > -24) delta = 0; // already close enough
-    if (rect.top - delta < visibleTop) delta = rect.top - visibleTop; // taller than the space
-  } else if (rect.bottom > visibleBottom) delta = rect.bottom - visibleBottom;
-  else if (rect.top < visibleTop) delta = rect.top - visibleTop;
-  if (Math.abs(delta) < 1) return;
+  // Position on screen = layout position minus how far iOS has panned the
+  // view. (Use pageTop - scrollY, not offsetTop: in the app's WKWebView
+  // offsetTop just echoes the page scroll.)
+  const panned = Math.max(0, vv.pageTop - window.scrollY);
+  const bottomOnScreen = rect.bottom - panned;
+  // The visual viewport already stops above the keyboard's ↑ ↓ ✓ bar.
+  const visibleBottom = vv.height - MARGIN;
+  if (bottomOnScreen <= visibleBottom) return false;
   const sp = scrollParent(el);
-  // Instant, not smooth: this runs several times while the keyboard animates,
-  // and measuring mid-way through a smooth scroll made the corrections stack
-  // up and bounce the page up and down.
+  const delta = bottomOnScreen - visibleBottom;
   if (sp) sp.scrollBy({ top: delta, behavior: "auto" });
   else window.scrollBy({ top: delta, behavior: "auto" });
+  return true;
 }
 
 let stopActive: (() => void) | null = null;
 
-/** Call right after focusing `el`. Positions it once the keyboard has settled. */
+/** Call right after focusing `el` (or when content above it changes). */
 export function keepAboveKeyboard(el: HTMLElement | null) {
   if (!el || typeof window === "undefined") return;
   stopActive?.(); // only one field is ever being tracked
   const vv = window.visualViewport;
-  // Wait for the keyboard animation (a burst of resize events) to finish and
-  // adjust once. Correcting on every frame fought iOS's own scrolling and
-  // bounced the page up and down.
+  let corrected = false;
   let settle: ReturnType<typeof setTimeout> | undefined;
+  // Wait for the keyboard animation (a burst of resize events) to finish.
   const run = () => {
     clearTimeout(settle);
-    settle = setTimeout(() => reveal(el), 180);
+    settle = setTimeout(() => {
+      if (!corrected && reveal(el)) corrected = true;
+    }, 200);
   };
   vv?.addEventListener("resize", run);
-  // Content loading in above the field (e.g. comments arriving) pushes it
-  // back down — re-check whenever the page changes size.
+  // Content loading in above the field (e.g. comments arriving) pushes it down.
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(run) : null;
   ro?.observe(document.body);
-  // Fallbacks for when no resize fires (keyboard already up, desktop).
-  const timers = [300, 900, 1600].map((ms) => setTimeout(run, ms));
+  const first = setTimeout(run, 350); // in case no resize fires (keyboard already up)
   const stop = () => {
     vv?.removeEventListener("resize", run);
     ro?.disconnect();
-    timers.forEach(clearTimeout);
+    clearTimeout(first);
     clearTimeout(settle);
     clearTimeout(final);
     if (stopActive === stop) stopActive = null;
   };
-  const final = setTimeout(stop, 2600);
+  const final = setTimeout(stop, 2000);
   stopActive = stop;
 }
 
-/** Focus a thread's comment box during the tap itself — iOS only raises the
- *  keyboard for a focus() made inside the user's gesture. */
-export function focusCommentInput(threadId: string) {
-  const el = document.querySelector<HTMLInputElement>(`input[data-comment-input="${threadId}"]`);
-  if (!el) return;
+/** Focus a field, first moving the page so it lands just above where the
+ *  keyboard will be — iOS then has no reason to scroll on its own. */
+export function focusAboveKeyboard(el: HTMLInputElement | HTMLTextAreaElement | null) {
+  if (!el || typeof window === "undefined") return;
+  const vv = window.visualViewport;
+  const keyboardUp = !!vv && window.innerHeight - vv.height > 100;
+  if (!keyboardUp) {
+    const target = visibleBottomFor(keyboardHeightGuess());
+    const delta = el.getBoundingClientRect().bottom - target;
+    if (Math.abs(delta) > 4) {
+      const sp = scrollParent(el);
+      if (sp) sp.scrollBy({ top: delta, behavior: "auto" });
+      else window.scrollBy({ top: delta, behavior: "auto" });
+    }
+  }
   el.focus({ preventScroll: true });
   keepAboveKeyboard(el);
+}
+
+/** Focus a thread's comment box during the tap itself (iOS only raises the
+ *  keyboard for a focus inside the user's gesture). */
+export function focusCommentInput(threadId: string) {
+  focusAboveKeyboard(document.querySelector<HTMLInputElement>(`input[data-comment-input="${threadId}"]`));
 }
