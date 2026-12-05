@@ -27,6 +27,9 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
   // True until the fullscreen video can actually play, and again while it
   // stalls to buffer — shows a spinner instead of a plain black screen.
   const [buffering, setBuffering] = useState(true);
+  // Inline preview: spinner over a dark backdrop until the first frame is in
+  // (otherwise it's an empty box in the chat bubble's colour).
+  const [frameReady, setFrameReady] = useState(false);
   useEffect(() => {
     if (open) setBuffering(true);
   }, [open]);
@@ -111,7 +114,17 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
           muted
           loop
           playsInline
+          onLoadedData={() => setFrameReady(true)}
+          // Low Power Mode blocks autoplay and stops after metadata — the
+          // poster shows then, so don't leave the spinner up forever.
+          onLoadedMetadata={() => setFrameReady(true)}
+          onError={() => setFrameReady(true)}
         />
+        {!frameReady && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-lg pointer-events-none text-white/80">
+            <Loader2 className="w-7 h-7 animate-spin" aria-label="Loading video" />
+          </div>
+        )}
         {/* Transparent tap-catcher: iOS WebKit toggles play/pause on a tapped
             <video> at a level below normal DOM z-stacking, so pointer-events:none
             above alone isn't reliably enough — this sibling is the actual tap target. */}
