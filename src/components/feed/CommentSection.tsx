@@ -382,6 +382,7 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
             <form onSubmit={handlePost} className="flex gap-2">
               <input
                 ref={inputRef}
+                data-comment-input={entityId}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={replyTo ? `Reply to @${replyTo.handle}...` : "Add a comment..."}

@@ -36,6 +36,7 @@ function reveal(el: HTMLElement) {
     // often overshoots and parks it near the top of the screen with other
     // posts between it and the keyboard — pull it back down too.
     delta = rect.bottom - visibleBottom;
+    if (delta < 0 && delta > -24) delta = 0; // already close enough
     if (rect.top - delta < visibleTop) delta = rect.top - visibleTop; // taller than the space
   } else if (rect.bottom > visibleBottom) delta = rect.bottom - visibleBottom;
   else if (rect.top < visibleTop) delta = rect.top - visibleTop;
@@ -48,14 +49,20 @@ function reveal(el: HTMLElement) {
   else window.scrollBy({ top: delta, behavior: "auto" });
 }
 
-/** Call right after focusing `el`. Re-checks as the keyboard opens. */
+let stopActive: (() => void) | null = null;
+
+/** Call right after focusing `el`. Positions it once the keyboard has settled. */
 export function keepAboveKeyboard(el: HTMLElement | null) {
   if (!el || typeof window === "undefined") return;
+  stopActive?.(); // only one field is ever being tracked
   const vv = window.visualViewport;
-  let frame = 0;
+  // Wait for the keyboard animation (a burst of resize events) to finish and
+  // adjust once. Correcting on every frame fought iOS's own scrolling and
+  // bounced the page up and down.
+  let settle: ReturnType<typeof setTimeout> | undefined;
   const run = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => reveal(el));
+    clearTimeout(settle);
+    settle = setTimeout(() => reveal(el), 180);
   };
   vv?.addEventListener("resize", run);
   // Content loading in above the field (e.g. comments arriving) pushes it
@@ -63,27 +70,24 @@ export function keepAboveKeyboard(el: HTMLElement | null) {
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(run) : null;
   ro?.observe(document.body);
   // Fallbacks for when no resize fires (keyboard already up, desktop).
-  const timers = [120, 400, 750, 1200, 1800].map((ms) => setTimeout(run, ms));
-  setTimeout(() => {
+  const timers = [300, 900, 1600].map((ms) => setTimeout(run, ms));
+  const stop = () => {
     vv?.removeEventListener("resize", run);
     ro?.disconnect();
     timers.forEach(clearTimeout);
-  }, 2600);
+    clearTimeout(settle);
+    clearTimeout(final);
+    if (stopActive === stop) stopActive = null;
+  };
+  const final = setTimeout(stop, 2600);
+  stopActive = stop;
 }
 
-// iOS only raises the keyboard for a focus() made during the tap itself. The
-// comment box mounts a moment after the tap, so focus a throwaway field now
-// (keyboard comes up) and let the real input take focus over from it once it
-// renders — focus moving between fields keeps the keyboard up.
-export function primeKeyboard() {
-  if (typeof document === "undefined") return;
-  const tmp = document.createElement("input");
-  tmp.setAttribute("aria-hidden", "true");
-  tmp.tabIndex = -1;
-  // 16px stops iOS zooming in; fixed + transparent so nothing moves.
-  tmp.style.cssText =
-    "position:fixed;top:40%;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none;";
-  document.body.appendChild(tmp);
-  tmp.focus({ preventScroll: true });
-  setTimeout(() => tmp.remove(), 1500);
+/** Focus a thread's comment box during the tap itself — iOS only raises the
+ *  keyboard for a focus() made inside the user's gesture. */
+export function focusCommentInput(threadId: string) {
+  const el = document.querySelector<HTMLInputElement>(`input[data-comment-input="${threadId}"]`);
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  keepAboveKeyboard(el);
 }

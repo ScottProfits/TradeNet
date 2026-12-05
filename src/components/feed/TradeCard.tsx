@@ -19,7 +19,8 @@ import { isVideoUrl } from "@/lib/isVideoUrl";
 import { isToday } from "@/lib/timeAgo";
 import { getLikeOverride, setLikeOverride, clearLikeOverride } from "@/lib/likeCache";
 import { RepostBanner, RepostButton, type Reposter } from "@/components/feed/Repost";
-import { primeKeyboard } from "@/lib/keyboard";
+import { focusCommentInput } from "@/lib/keyboard";
+import { flushSync } from "react-dom";
 
 interface TradeCardProps {
   trade: Trade;
@@ -58,17 +59,20 @@ export default function TradeCard({ trade, trader, imageUrl, avatarUrl, strategy
       // rather than closing the thread out from under the user.
       const typing = document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA";
       if (mode === "text" && !typing) {
-        primeKeyboard();
-        setOpenAs((prev) => ({ mode, n: (prev?.n ?? 0) + 1 }));
+        focusCommentInput(trade.id);
         return;
       }
       setShowComments(false);
       setOpenAs(null);
       return;
     }
-    if (mode === "text") primeKeyboard();
-    setShowComments(true);
-    setOpenAs((prev) => ({ mode, n: (prev?.n ?? 0) + 1 }));
+    // Render the thread right now so its box can be focused inside this tap —
+    // iOS won't raise the keyboard for a focus that happens later.
+    flushSync(() => {
+      setShowComments(true);
+      setOpenAs((prev) => ({ mode, n: (prev?.n ?? 0) + 1 }));
+    });
+    if (mode === "text") focusCommentInput(trade.id);
   };
 
   const [showJournal, setShowJournal] = useState(false);
