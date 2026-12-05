@@ -196,10 +196,17 @@ function NotificationsPageInner() {
                         key={n.id}
                         // Tapping anywhere on the row opens the trade/post; the
                         // avatar and @handle keep their own profile links.
-                        onClick={(e) => {
+                        // Capture phase, so this runs before the inner links: show the
+                        // highlight first, then navigate — destinations are prefetched
+                        // and would otherwise open before the highlight is drawn.
+                        onClickCapture={(e) => {
+                          const link = (e.target as HTMLElement).closest("a");
+                          const href = link?.getAttribute("href") ?? tradeHref;
+                          if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let new-tab clicks through
+                          e.preventDefault();
+                          e.stopPropagation();
                           setTappedId(n.id);
-                          if ((e.target as HTMLElement).closest("a, button")) return;
-                          router.push(tradeHref);
+                          setTimeout(() => router.push(href), 120);
                         }}
                         className={`flex items-start gap-3 px-4 py-4 transition-colors cursor-pointer [@media(hover:hover)]:hover:bg-white/5 ${
                           tappedId === n.id ? "bg-white/5" : ""
