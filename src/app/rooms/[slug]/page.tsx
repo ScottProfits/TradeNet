@@ -97,6 +97,7 @@ function RoomPageInner() {
   const { slug } = useParams<{ slug: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const [tappedTopic, setTappedTopic] = useState<string | null>(null);
   const { userId, isLoaded } = useAuth();
   const hidePaid = useHidesPaidContent();
   const [signedOut, setSignedOut] = useState(false);
@@ -755,14 +756,25 @@ function RoomPageInner() {
               <p className="hidden md:block px-2 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-gray-600">Topics</p>
               {channels.map((c) => {
                 const active = activeChannel === c.id;
+                const tapped = tappedTopic === c.id;
                 return (
                   <button
                     key={c.id}
-                    onClick={() => openTopic(c.id)}
-                    className={`group/topic w-full flex items-center gap-2.5 px-2.5 py-2.5 md:py-2 rounded-xl text-sm transition-all ${
-                      active
-                        ? "bg-[var(--green)]/10 text-white ring-1 ring-inset ring-[var(--green)]/30"
-                        : "text-gray-300 hover:text-white hover:bg-white/[0.04]"
+                    onClick={() => {
+                      // Flash the row that was actually tapped, then open it —
+                      // no lingering highlight from touch hover or the last topic.
+                      setTappedTopic(c.id);
+                      setTimeout(() => {
+                        openTopic(c.id);
+                        setTappedTopic(null);
+                      }, 120);
+                    }}
+                    className={`group/topic w-full flex items-center gap-2.5 px-2.5 py-2.5 md:py-2 rounded-xl text-sm transition-all outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] ${
+                      tapped
+                        ? "bg-white/[0.06] text-white"
+                        : active
+                        ? "text-gray-300 md:bg-[var(--green)]/10 md:text-white md:ring-1 md:ring-inset md:ring-[var(--green)]/30"
+                        : "text-gray-300 [@media(hover:hover)]:hover:text-white [@media(hover:hover)]:hover:bg-white/[0.04]"
                     }`}
                   >
                     <span
@@ -770,8 +782,8 @@ function RoomPageInner() {
                         c.mods_only_posts
                           ? "bg-[var(--green)]/15 text-[var(--green)]"
                           : active
-                          ? "bg-[var(--green)]/20 text-[var(--green)]"
-                          : "bg-white/[0.06] text-gray-400 group-hover/topic:text-white"
+                          ? "bg-white/[0.06] text-gray-400 md:bg-[var(--green)]/20 md:text-[var(--green)]"
+                          : "bg-white/[0.06] text-gray-400 [@media(hover:hover)]:group-hover/topic:text-white"
                       }`}
                     >
                       {c.mods_only_posts ? <Megaphone className="w-3.5 h-3.5" /> : <Hash className="w-3.5 h-3.5" />}
