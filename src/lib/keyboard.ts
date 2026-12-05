@@ -45,10 +45,15 @@ export function keepAboveKeyboard(el: HTMLElement | null) {
   const vv = window.visualViewport;
   const run = () => reveal(el);
   vv?.addEventListener("resize", run);
+  // Content loading in above the field (e.g. comments arriving) pushes it
+  // back down — re-check whenever the page changes size.
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(run) : null;
+  ro?.observe(document.body);
   // Fallbacks for when no resize fires (keyboard already up, desktop).
-  const timers = [120, 400, 750].map((ms) => setTimeout(run, ms));
+  const timers = [120, 400, 750, 1200].map((ms) => setTimeout(run, ms));
   setTimeout(() => {
     vv?.removeEventListener("resize", run);
+    ro?.disconnect();
     timers.forEach(clearTimeout);
-  }, 1200);
+  }, 2500);
 }

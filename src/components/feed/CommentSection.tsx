@@ -182,6 +182,11 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
         setComments(d);
         setLoading(false);
         onCountLoaded?.(d.length);
+        // The comments just pushed the composer down — if it's focused (thread
+        // opened via the keyboard button), bring it back above the keyboard.
+        requestAnimationFrame(() => {
+          if (inputRef.current && document.activeElement === inputRef.current) keepAboveKeyboard(inputRef.current);
+        });
         if (d.length) {
           const ids = d.map((c) => c.id).join(",");
           fetch(`/api/comment-likes?commentIds=${ids}`)
