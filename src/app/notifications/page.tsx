@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useCachedFetch, primeCache, peekCache } from "@/lib/useCachedFetch";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Bell, Heart, UserPlus, MessageCircle, CornerDownRight, Star, Megaphone, DoorOpen } from "lucide-react";
@@ -7,6 +7,7 @@ import { RepostIcon } from "@/components/feed/Repost";
 import Link from "next/link";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
+import PullToRefresh from "@/components/ui/PullToRefresh";
 import { demoNotifications } from "@/lib/demoData";
 
 interface Notification {
@@ -73,7 +74,10 @@ function NotificationsPageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const isDemo = searchParams.get("demo") === "1";
-  const { data, loading: fetchLoading, mutate } = useCachedFetch<Notification[]>(
+  // Row the user actually tapped — highlighted while it opens. (Plain :hover
+  // sticks on iOS after any touch, so every row you scroll past lit up.)
+  const [tappedId, setTappedId] = useState<string | null>(null);
+  const { data, loading: fetchLoading, refetch, mutate } = useCachedFetch<Notification[]>(
     "notifications:list",
     isDemo ? null : "/api/notifications"
   );
@@ -123,6 +127,7 @@ function NotificationsPageInner() {
   }, {});
 
   return (
+    <PullToRefresh onRefresh={isDemo ? async () => {} : refetch}>
     <div className="max-w-xl mx-auto">
       <div className="flex items-center justify-between mb-6 pr-12 lg:pr-0">
         <h1 className="text-xl font-bold text-white">Notifications</h1>
@@ -192,10 +197,13 @@ function NotificationsPageInner() {
                         // Tapping anywhere on the row opens the trade/post; the
                         // avatar and @handle keep their own profile links.
                         onClick={(e) => {
+                          setTappedId(n.id);
                           if ((e.target as HTMLElement).closest("a, button")) return;
                           router.push(tradeHref);
                         }}
-                        className="flex items-start gap-3 px-4 py-4 hover:bg-white/5 transition-colors cursor-pointer"
+                        className={`flex items-start gap-3 px-4 py-4 transition-colors cursor-pointer [@media(hover:hover)]:hover:bg-white/5 ${
+                          tappedId === n.id ? "bg-white/5" : ""
+                        }`}
                       >
                         {isAnnouncement ? (
                           <Link href={tradeHref} className="relative shrink-0 w-10 h-10 rounded-full bg-[var(--green)]/10 flex items-center justify-center">
@@ -264,5 +272,6 @@ function NotificationsPageInner() {
         </div>
       )}
     </div>
+    </PullToRefresh>
   );
 }
