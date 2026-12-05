@@ -3,7 +3,8 @@ import { useParams } from "next/navigation";
 import { useCachedFetch } from "@/lib/useCachedFetch";
 import TradeCard from "@/components/feed/TradeCard";
 import { Trade, Trader } from "@/types";
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, TrendingDown, Newspaper, ExternalLink } from "lucide-react";
+import CandleLoader from "@/components/ui/CandleLoader";
 import BackButton from "@/components/ui/BackButton";
 import { timeAgo } from "@/lib/timeAgo";
 
@@ -27,11 +28,25 @@ interface RealTrade {
   profiles: { id: string; handle: string; avatar_url: string; brokerage: string; verified: boolean };
 }
 
+interface TickerNews {
+  symbol: string;
+  quote: { price: number; change: number | null; name: string | null } | null;
+  news: { title: string; source: string; url: string; published: string }[];
+}
+
 export default function TickerPage() {
-  const { ticker } = useParams<{ ticker: string }>();
+  const params = useParams<{ ticker: string }>();
+  let ticker = params.ticker;
+  try { ticker = decodeURIComponent(ticker); } catch { /* already decoded */ }
+  const { data: newsData, loading: newsLoading } = useCachedFetch<TickerNews>(
+    `ticker-news:${ticker}`,
+    `/api/ticker-news?symbol=${encodeURIComponent(ticker)}`
+  );
+  const q = newsData?.quote ?? null;
+  const up = (q?.change ?? 0) >= 0;
   const { data, loading: fetchLoading } = useCachedFetch<{ results: RealTrade[] }>(
     `ticker:${ticker}`,
-    `/api/search?q=${ticker}`
+    `/api/search?q=${encodeURIComponent(ticker)}`
   );
   const trades = data?.results ?? [];
   const loading = fetchLoading && trades.length === 0;
@@ -40,17 +55,66 @@ export default function TickerPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <BackButton className="flex items-center gap-1 text-xs text-gray-500 hover:text-white transition-colors -mb-3" />
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-[var(--green)]/20 flex items-center justify-center">
-          <TrendingUp className="w-5 h-5 text-[var(--green)]" />
+        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${up ? "bg-[var(--green)]/20" : "bg-[var(--red)]/20"}`}>
+          {up ? <TrendingUp className="w-5 h-5 text-[var(--green)]" /> : <TrendingDown className="w-5 h-5 text-[var(--red)]" />}
         </div>
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold text-white">${ticker.toUpperCase()}</h1>
-          <p className="text-gray-500 text-sm">{loading ? "Loading..." : `${trades.length} trade${trades.length !== 1 ? "s" : ""} posted`}</p>
+          <p className="text-gray-500 text-sm truncate">
+            {q?.name ? `${q.name} · ` : ""}
+            {loading ? "Loading..." : `${trades.length} trade${trades.length !== 1 ? "s" : ""} posted`}
+          </p>
         </div>
+        {q && (
+          <div className="text-right shrink-0">
+            <p className="text-white font-semibold">
+              {q.price.toLocaleString(undefined, { maximumFractionDigits: q.price < 10 ? 4 : 2 })}
+            </p>
+            {q.change !== null && (
+              <p className={`text-sm font-semibold ${up ? "text-[var(--green)] glow-green" : "text-[var(--red)] glow-red"}`}>
+                {up ? "+" : ""}{q.change.toFixed(2)}% today
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
+      {/* Why it's moving — latest headlines for this ticker */}
+      <section className="feed-card rounded-2xl overflow-hidden">
+        <div className="flex items-center gap-2 px-4 pt-4 pb-2">
+          <Newspaper className="w-4 h-4 text-[var(--green)]" />
+          <h2 className="text-sm font-semibold text-white">Why it&apos;s moving</h2>
+        </div>
+        {newsLoading && !newsData ? (
+          <div className="flex justify-center py-6"><CandleLoader size={22} label="Loading news" /></div>
+        ) : newsData?.news.length ? (
+          <ul className="divide-y divide-white/[0.06]">
+            {newsData.news.slice(0, 6).map((n) => (
+              <li key={n.url}>
+                <a
+                  href={n.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-3 px-4 py-3 active:bg-white/[0.03] hover:bg-white/[0.03] transition-colors"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-gray-200 leading-snug">{n.title}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {n.source}{n.published ? ` · ${timeAgo(n.published)}` : ""}
+                    </p>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 text-gray-600 shrink-0 mt-0.5" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-4 pb-4 text-sm text-gray-500">No recent news for ${ticker.toUpperCase()}.</p>
+        )}
+      </section>
+
       {!loading && trades.length === 0 && (
-        <div className="glass-card rounded-2xl p-8 text-center">
+        <div className="feed-card rounded-2xl p-8 text-center">
           <p className="text-gray-500">No trades posted for ${ticker.toUpperCase()} yet.</p>
         </div>
       )}
