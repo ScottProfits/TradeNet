@@ -7,6 +7,10 @@
 // keyboard has settled.
 
 const MARGIN = 16;
+// iOS draws its form toolbar (↑ ↓ ✓) floating above the keyboard, on top of
+// the page, and the visual viewport doesn't shrink for it — so leave room
+// for it below the field, or the field ends up hidden behind the toolbar.
+const KEYBOARD_TOOLBAR = 64;
 
 function scrollParent(el: HTMLElement): HTMLElement | null {
   let p = el.parentElement;
@@ -23,7 +27,9 @@ function reveal(el: HTMLElement) {
   if (!vv || !el.isConnected || document.activeElement !== el) return;
   const rect = el.getBoundingClientRect();
   const visibleTop = vv.offsetTop + MARGIN;
-  const visibleBottom = vv.offsetTop + vv.height - MARGIN;
+  // Only reserve toolbar room when a keyboard is actually up (viewport shrunk).
+  const keyboardUp = window.innerHeight - vv.height > 100;
+  const visibleBottom = vv.offsetTop + vv.height - MARGIN - (keyboardUp ? KEYBOARD_TOOLBAR : 0);
   let delta = 0;
   if (rect.bottom > visibleBottom) delta = rect.bottom - visibleBottom;
   else if (rect.top < visibleTop) delta = rect.top - visibleTop;
