@@ -27,6 +27,9 @@ export default function MessagesPage() {
   const [confirmHide, setConfirmHide] = useState<Conversation | null>(null);
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressed = useRef(false);
+  // Row the user tapped — highlighted while it opens. (Plain :hover sticks on
+  // iOS after any touch, lighting up rows you only scrolled past.)
+  const [tappedId, setTappedId] = useState<string | null>(null);
   const pressOrigin = useRef<{ x: number; y: number } | null>(null);
 
   function startPress(c: Conversation, e: React.PointerEvent) {
@@ -101,14 +104,22 @@ export default function MessagesPage() {
             <button
               key={c.id}
               type="button"
-              onClick={() => { if (!longPressed.current && partner?.handle) router.push(`/messages/${partner.handle}`); }}
+              onClick={() => {
+                if (longPressed.current || !partner?.handle) return;
+                // Highlight the tapped row, then open it (the chat opens fast
+                // enough that the highlight would otherwise never be drawn).
+                setTappedId(c.id);
+                setTimeout(() => router.push(`/messages/${partner.handle}`), 120);
+              }}
               onPointerDown={(e) => startPress(c, e)}
               onPointerUp={cancelPress}
               onPointerMove={maybeCancelPress}
               onPointerLeave={cancelPress}
               onPointerCancel={cancelPress}
               onContextMenu={(e) => e.preventDefault()}
-              className="w-full text-left flex items-center gap-3 p-4 hover:bg-[var(--bg)] transition-colors border-b border-[var(--border)] last:border-0 select-none [-webkit-touch-callout:none]"
+              className={`w-full text-left flex items-center gap-3 p-4 [@media(hover:hover)]:hover:bg-[var(--bg)] transition-colors border-b border-[var(--border)] last:border-0 select-none [-webkit-touch-callout:none] ${
+                tappedId === c.id ? "bg-[var(--bg)]" : ""
+              }`}
             >
               <SafeAvatar src={partner?.avatar_url} alt={partner?.handle ?? ""} initials={partner?.handle ?? "?"} className="w-11 h-11" />
               <div className="flex-1 min-w-0">

@@ -2,12 +2,13 @@
 import { useEffect, useState, useRef, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
-import { Send, Heart, ImagePlus, Video, X } from "lucide-react";
+import { Send, Heart, ImagePlus, Video, X, Loader2 } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
 import DeleteSheet from "@/components/ui/DeleteSheet";
 import Link from "next/link";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
+import LinkifiedText from "@/components/ui/LinkifiedText";
 import ExpandableImage from "@/components/feed/ExpandableImage";
 import ExpandableVideo from "@/components/feed/ExpandableVideo";
 import { supabase } from "@/lib/supabase";
@@ -51,6 +52,9 @@ function ChatPageInner() {
   const { userId } = useAuth();
   const [messages, setMessages] = useState<Message[]>(isDemo ? demoMessages : []);
   const [partner, setPartner] = useState<Profile | null>(isDemo ? demoPartner : null);
+  // False until the first message fetch returns, so an existing chat shows a
+  // spinner instead of flashing "Start the conversation".
+  const [loaded, setLoaded] = useState(isDemo);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
@@ -135,7 +139,11 @@ function ChatPageInner() {
     // Load partner profile
     fetch(`/api/profile/${handle}`)
       .then((r) => r.ok ? r.json() : null)
-      .then((d) => { if (d?.profile) setPartner(d.profile); });
+      .then((d) => {
+        if (d?.profile) setPartner(d.profile);
+        else setLoaded(true); // no such user — nothing to load
+      })
+      .catch(() => setLoaded(true));
   }, [handle, isDemo]);
 
   useEffect(() => {
@@ -149,7 +157,9 @@ function ChatPageInner() {
         setMessages(d);
         lastMessageIdRef.current = d.at(-1)?.id ?? null;
         setTimeout(() => bottomRef.current?.scrollIntoView({ block: "end" }), 50);
-      });
+      })
+      .catch(() => {})
+      .finally(() => setLoaded(true));
 
     // Poll for new messages (messages table is server-only now, no client Realtime access)
     const interval = setInterval(() => {
@@ -274,7 +284,12 @@ function ChatPageInner() {
         onScroll={() => { stickToBottom.current = isNearBottom(); }}
         className="flex-1 overflow-y-auto glass-card border-t-0 border-b-0 rounded-none p-4 space-y-3"
       >
-        {messages.length === 0 && (
+        {!loaded && messages.length === 0 && (
+          <div className="flex justify-center pt-10 text-gray-500">
+            <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading messages" />
+          </div>
+        )}
+        {loaded && messages.length === 0 && (
           <p className="text-center text-gray-600 text-sm pt-8">Start the conversation with @{handle}</p>
         )}
         {messages.map((m) => {
@@ -318,7 +333,18 @@ function ChatPageInner() {
                     )}
                   </div>
                 )}
-                {m.content && <p className="text-sm leading-relaxed">{m.content}</p>}
+                {m.content && (
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+                    <LinkifiedText
+                      text={m.content}
+                      linkClassName={
+                        mine
+                          ? "underline underline-offset-2 font-semibold break-all"
+                          : "text-[var(--green)] underline underline-offset-2 break-all"
+                      }
+                    />
+                  </p>
+                )}
                 <p className={`text-xs mt-1 ${mine ? "text-black/60" : "text-gray-500"}`}>
                   {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </p>
