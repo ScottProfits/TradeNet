@@ -110,6 +110,7 @@ interface ProfileData {
   posts: RealPost[];
   followersCount: number;
   followingCount: number;
+  isFollowing?: boolean;
   isOwner: boolean;
   channels?: ProfileChannel[];
 }
@@ -129,6 +130,25 @@ interface LikedItem {
   image_url?: string | null;
   likes_count?: number;
   profiles?: { handle: string; avatar_url: string; verified: boolean };
+}
+
+type FollowLists = { followers: FollowUser[]; following: FollowUser[]; status: Record<string, boolean> };
+const followListCache = new Map<string, FollowLists>();
+const followListInflight = new Map<string, Promise<FollowLists | null>>();
+function loadFollowLists(handle: string, fresh = false): Promise<FollowLists | null> {
+  if (!fresh && followListCache.has(handle)) return Promise.resolve(followListCache.get(handle)!);
+  const pending = followListInflight.get(handle);
+  if (pending) return pending;
+  const p = fetch(`/api/profile/${handle}/followers`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: FollowLists | null) => {
+      if (d) followListCache.set(handle, { followers: d.followers ?? [], following: d.following ?? [], status: d.status ?? {} });
+      return followListCache.get(handle) ?? null;
+    })
+    .catch(() => null)
+    .finally(() => followListInflight.delete(handle));
+  followListInflight.set(handle, p);
+  return p;
 }
 
 export default function ProfilePage() {
@@ -165,7 +185,10 @@ function ProfilePageInner() {
   const [followLoading, setFollowLoading] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [followerCount, setFollowerCount] = useState(isDemo ? demoProfileData.followersCount : 0);
+  // Seed from the cached profile so it never flashes 0 before the fetch lands.
+  const [followerCount, setFollowerCount] = useState(
+    isDemo ? demoProfileData.followersCount : profileCache.get(handle)?.followersCount ?? 0
+  );
   const [modal, setModal] = useState<"followers" | "following" | null>(null);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [modalUsers, setModalUsers] = useState<FollowUser[]>([]);
@@ -214,8 +237,14 @@ function ProfilePageInner() {
     if (isDemo) return;
     // Handle changed — swap to that profile's cached copy (or nothing) so we
     // never show the previous person's data while the new one loads.
-    setData(profileCache.get(handle) ?? null);
+    const cached = profileCache.get(handle);
+    setData(cached ?? null);
+    setFollowerCount(cached?.followersCount ?? 0);
+    setFollowing(cached?.isFollowing ?? false);
     setNotFound(false);
+    // Warm the followers/following lists in the background so opening them
+    // is instant.
+    void loadFollowLists(handle);
     fetch(`/api/profile/${handle}`)
       .then((r) => {
         if (r.status === 404) { setNotFound(true); return null; }
@@ -400,8 +429,9 @@ function ProfilePageInner() {
 
   async function openModal(type: "followers" | "following") {
     setModal(type);
-    setModalUsers([]);
-    setModalFollowStatus({});
+    const cachedLists = followListCache.get(handle);
+    setModalUsers(cachedLists ? (type === "followers" ? cachedLists.followers : cachedLists.following) : []);
+    setModalFollowStatus(cachedLists?.status ?? {});
     if (isDemo) {
       setModalUsers([
         { id: "demo-twolfgang", handle: "twolfgang", avatar_url: "", verified: true },
@@ -411,17 +441,12 @@ function ProfilePageInner() {
       setModalLoading(false);
       return;
     }
-    setModalLoading(true);
-    const res = await fetch(`/api/profile/${handle}/followers`);
-    if (res.ok) {
-      const d = await res.json();
-      const users: FollowUser[] = type === "followers" ? d.followers : d.following;
-      setModalUsers(users);
-      if (users.length) {
-        const ids = users.map((u) => u.id).join(",");
-        const statusRes = await fetch(`/api/follow/status?ids=${ids}`);
-        if (statusRes.ok) setModalFollowStatus(await statusRes.json());
-      }
+    // Cached lists show at once; refresh quietly behind them.
+    setModalLoading(!cachedLists);
+    const d = await loadFollowLists(handle, true);
+    if (d) {
+      setModalUsers(type === "followers" ? d.followers : d.following);
+      setModalFollowStatus(d.status);
     }
     setModalLoading(false);
   }

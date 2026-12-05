@@ -31,21 +31,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ handle: 
     .eq("user_id", profile.id)
     .order("created_at", { ascending: false })
     .limit(20);
-
   if (!isOwner) tradesQuery = tradesQuery.eq("is_public", true);
   if (beforeTrades) tradesQuery = tradesQuery.lt("created_at", beforeTrades);
-
-  const { data: tradesRaw } = await tradesQuery;
-
-  let trades: Array<Record<string, unknown>> = tradesRaw ?? [];
-  if (trades.length > 0) {
-    const tradeIds = trades.map((t) => t.id as string);
-    const { data: myTradeLikes } = userId
-      ? await supabase.from("likes").select("trade_id").eq("user_id", userId).in("trade_id", tradeIds)
-      : { data: [] };
-    const tradeLikedSet = new Set((myTradeLikes ?? []).map((l: { trade_id: string }) => l.trade_id));
-    trades = trades.map((t) => ({ ...t, liked_by_me: tradeLikedSet.has(t.id as string) }));
-  }
 
   let postsQuery = supabase
     .from("posts")
@@ -55,54 +42,66 @@ export async function GET(req: Request, { params }: { params: Promise<{ handle: 
     .limit(20);
   if (beforePosts) postsQuery = postsQuery.lt("created_at", beforePosts);
 
-  const { data: postsRaw } = await postsQuery;
+  // Everything below only depends on the profile, so fetch it all at once
+  // instead of one query after another.
+  const [
+    { data: tradesRaw },
+    { data: postsRaw },
+    followersRes,
+    followingRes,
+    followRowRes,
+    channelsRes,
+  ] = await Promise.all([
+    tradesQuery,
+    postsQuery,
+    isPaginating
+      ? Promise.resolve({ count: 0 })
+      : supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", profile.id),
+    isPaginating
+      ? Promise.resolve({ count: 0 })
+      : supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", profile.id),
+    !isPaginating && userId && userId !== profile.id
+      ? supabase.from("follows").select("follower_id").eq("follower_id", userId).eq("following_id", profile.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    // Channels this user owns and has chosen to surface on their profile.
+    // rooms has RLS with no policies, so this must use the admin client.
+    isPaginating
+      ? Promise.resolve({ data: [] })
+      : supabaseAdmin
+          .from("rooms")
+          .select("id, name, slug, avatar_url, price_cents, member_count")
+          .eq("owner_id", profile.id)
+          .eq("show_on_profile", true)
+          .order("created_at", { ascending: true }),
+  ]);
 
+  let trades: Array<Record<string, unknown>> = tradesRaw ?? [];
   let posts: Array<Record<string, unknown>> = postsRaw ?? [];
-  if (posts.length > 0) {
-    const postIds = posts.map((p) => p.id as string);
-    const { data: myLikes } = userId
-      ? await supabase.from("post_likes").select("post_id").eq("user_id", userId).in("post_id", postIds)
-      : { data: [] };
-    const likedSet = new Set((myLikes ?? []).map((l: { post_id: string }) => l.post_id));
-    posts = posts.map((p) => ({
-      ...p,
-      profiles: { id: profile.id, handle: profile.handle, avatar_url: profile.avatar_url, verified: profile.verified },
-      liked_by_me: likedSet.has(p.id as string),
-    }));
-  }
+  const tradeIds = trades.map((t) => t.id as string);
+  const postIds = posts.map((p) => p.id as string);
+  const [{ data: myTradeLikes }, { data: myLikes }] = await Promise.all([
+    userId && tradeIds.length
+      ? supabase.from("likes").select("trade_id").eq("user_id", userId).in("trade_id", tradeIds)
+      : Promise.resolve({ data: [] as { trade_id: string }[] }),
+    userId && postIds.length
+      ? supabase.from("post_likes").select("post_id").eq("user_id", userId).in("post_id", postIds)
+      : Promise.resolve({ data: [] as { post_id: string }[] }),
+  ]);
+  const tradeLikedSet = new Set((myTradeLikes ?? []).map((l: { trade_id: string }) => l.trade_id));
+  trades = trades.map((t) => ({ ...t, liked_by_me: tradeLikedSet.has(t.id as string) }));
+  const likedSet = new Set((myLikes ?? []).map((l: { post_id: string }) => l.post_id));
+  posts = posts.map((p) => ({
+    ...p,
+    profiles: { id: profile.id, handle: profile.handle, avatar_url: profile.avatar_url, verified: profile.verified },
+    liked_by_me: likedSet.has(p.id as string),
+  }));
 
   if (isPaginating) return Response.json({ trades, posts });
 
-  const { count: followersCount } = await supabase
-    .from("follows")
-    .select("*", { count: "exact", head: true })
-    .eq("following_id", profile.id);
-
-  const { count: followingCount } = await supabase
-    .from("follows")
-    .select("*", { count: "exact", head: true })
-    .eq("follower_id", profile.id);
-
-  // Check if the current user already follows this profile
-  let isFollowing = false;
-  if (userId && userId !== profile.id) {
-    const { data: followRow } = await supabase
-      .from("follows")
-      .select("follower_id")
-      .eq("follower_id", userId)
-      .eq("following_id", profile.id)
-      .single();
-    isFollowing = !!followRow;
-  }
-
-  // Channels this user owns and has chosen to surface on their profile.
-  // rooms has RLS with no policies, so this must use the admin client.
-  const { data: channelsRaw } = await supabaseAdmin
-    .from("rooms")
-    .select("id, name, slug, avatar_url, price_cents, member_count")
-    .eq("owner_id", profile.id)
-    .eq("show_on_profile", true)
-    .order("created_at", { ascending: true });
+  const followersCount = followersRes.count;
+  const followingCount = followingRes.count;
+  const isFollowing = !!followRowRes.data;
+  const channelsRaw = channelsRes.data;
 
   return Response.json({
     profile,
