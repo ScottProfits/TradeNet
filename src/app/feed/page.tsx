@@ -90,6 +90,9 @@ function FeedPageInner() {
   const [followingItems, setFollowingItems] = useState<FeedItem[]>(feedCache.following);
   const [feedLoading, setFeedLoading] = useState(feedCache.items.length === 0);
   const [feedError, setFeedError] = useState(false);
+  // Older posts loading at the bottom of the list — shows the candles there
+  // so a pause doesn't look like the end of the feed.
+  const [loadingMore, setLoadingMore] = useState(false);
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
   const [myReposts, setMyReposts] = useState<Set<string>>(new Set());
 
@@ -235,6 +238,7 @@ function FeedPageInner() {
     if (isDemo || feedLoadingMoreRef.current) return;
     if (!feedTradesHasMoreRef.current && !feedPostsHasMoreRef.current) return;
     feedLoadingMoreRef.current = true;
+    setLoadingMore(true);
     try {
       const [tradesRes, postsRes] = await Promise.all([
         feedTradesHasMoreRef.current && feedTradesCursorRef.current
@@ -264,6 +268,7 @@ function FeedPageInner() {
       }
     } catch { /* silently fail */ }
     feedLoadingMoreRef.current = false;
+    setLoadingMore(false);
   }, [isDemo]);
 
   const loadFollowing = useCallback(async () => {
@@ -294,6 +299,7 @@ function FeedPageInner() {
     if (followingLoadingMoreRef.current) return;
     if (!followingTradesHasMoreRef.current && !followingPostsHasMoreRef.current) return;
     followingLoadingMoreRef.current = true;
+    setLoadingMore(true);
     try {
       // Always send both cursors, even for an exhausted type — querying
       // "older than the last known item" on an already-exhausted source
@@ -321,6 +327,7 @@ function FeedPageInner() {
       }
     } catch { /* silently fail */ }
     followingLoadingMoreRef.current = false;
+    setLoadingMore(false);
   }, []);
 
   useEffect(() => { loadFeed(); loadFollowing(); }, [loadFeed, loadFollowing]);
@@ -359,7 +366,7 @@ function FeedPageInner() {
         if (followingOnly) loadMoreFollowing();
         else loadMoreFeed();
       },
-      { rootMargin: "600px" }
+      { rootMargin: "1500px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -527,6 +534,7 @@ function FeedPageInner() {
                 : <>
                     {followingItems.filter((item) => !deletedIds.has(item.id)).map(renderItem)}
                     <div ref={sentinelRef} />
+                    {loadingMore && <div className="flex justify-center py-6"><CandleLoader size={22} label="Loading older posts" /></div>}
                   </>
             ) : feedLoading ? (
               <div className="flex justify-center py-12"><CandleLoader size={28} /></div>
@@ -544,6 +552,7 @@ function FeedPageInner() {
               <>
                 {feedItems.filter((item) => !deletedIds.has(item.id)).map(renderItem)}
                 <div ref={sentinelRef} />
+                    {loadingMore && <div className="flex justify-center py-6"><CandleLoader size={22} label="Loading older posts" /></div>}
               </>
             )}
           </>
