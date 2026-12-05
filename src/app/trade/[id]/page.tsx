@@ -11,7 +11,7 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import VoiceNote from "@/components/feed/VoiceNote";
 import CommentSection from "@/components/feed/CommentSection";
-import TradingViewChart from "@/components/ui/TradingViewChart";
+import TradingViewChart, { chartAvailable } from "@/components/ui/TradingViewChart";
 import { openExternal } from "@/lib/externalBrowser";
 
 interface TradeDetail {
@@ -111,6 +111,7 @@ export default function TradePage() {
   const profile = trade.profiles;
   const positive = trade.pnl >= 0;
   const isOwner = userId === trade.user_id;
+  const hasChart = chartAvailable(trade.ticker); // futures can't be shown in TradingView's embed
 
   return (
     <div className="max-w-2xl mx-auto space-y-4 pb-24">
@@ -224,7 +225,7 @@ export default function TradePage() {
           <button onClick={handleShare} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#1d9bf0] transition-colors">
             <Share2 className="w-4 h-4" /> Share
           </button>
-          {isSignedIn && (
+          {isSignedIn && hasChart && (
             <button
               onClick={() => setShowChart((s) => !s)}
               className={clsx("flex items-center gap-1.5 text-sm ml-auto transition-colors", showChart ? "text-[var(--green)]" : "text-gray-500 hover:text-gray-300")}
@@ -236,7 +237,7 @@ export default function TradePage() {
       </div>
 
       {/* Chart — only for signed-in users */}
-      {isSignedIn && showChart && (
+      {isSignedIn && hasChart && showChart && (
         <div className="glass-card rounded-2xl overflow-hidden">
           <TradingViewChart ticker={trade.ticker} />
         </div>

@@ -5,6 +5,19 @@ interface Props {
   ticker: string;
 }
 
+/**
+ * TradingView's free embed widgets can't show futures (CME data licensing) —
+ * they render a "Permission denied — only available on TradingView" card.
+ * We can't read that from inside their iframe, so decide by symbol.
+ */
+export function chartAvailable(ticker: string): boolean {
+  const t = ticker.trim().toUpperCase().replace(/^[A-Z_]+:/, ""); // drop "CME_MINI:" etc.
+  if (!t) return false;
+  if (/\d!$/.test(t)) return false; // continuous contracts: MNQ1!, ES1!, NQ2!
+  if (/^[A-Z]{1,4}[FGHJKMNQUVXZ]\d{1,4}$/.test(t)) return false; // dated contracts: MNQZ25, ESH2026
+  return true;
+}
+
 export default function TradingViewChart({ ticker }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
