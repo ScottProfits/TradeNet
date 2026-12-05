@@ -9,6 +9,7 @@ import SafeAvatar from "@/components/ui/SafeAvatar";
 import VoiceNote from "@/components/feed/VoiceNote";
 import { supabase } from "@/lib/supabase";
 import { extFor, voiceRecordingSupported } from "@/lib/voice";
+import { keepAboveKeyboard } from "@/lib/keyboard";
 
 interface Comment {
   id: string;
@@ -151,6 +152,7 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
       if (el) {
         el.focus({ preventScroll: true });
         el.scrollIntoView({ block: "center" });
+        keepAboveKeyboard(el); // keyboard is still animating in — re-check once it's up
       }
       if (el || ++tries > 6) clearInterval(id);
     }, 40);
@@ -192,7 +194,10 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
   const startReply = useCallback((commentId: string, handle: string, topLevelId: string) => {
     setReplyTo({ id: commentId, handle, topLevelId });
     setText(`@${handle} `);
-    setTimeout(() => inputRef.current?.focus(), 50);
+    setTimeout(() => {
+      inputRef.current?.focus();
+      keepAboveKeyboard(inputRef.current);
+    }, 50);
   }, []);
 
   function cancelReply() {
