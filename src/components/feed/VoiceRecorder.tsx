@@ -144,7 +144,7 @@ export default function VoiceRecorder({
         <button
           type="button"
           onClick={() => { setError(""); setArmed(true); }}
-          className="flex items-center gap-2 rounded-md border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[13px] text-gray-400 hover:text-white hover:border-[var(--green)]/40 transition-colors"
+          className="raised-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] text-gray-300 hover:text-white hover:border-[var(--green)]/40 active:scale-95 transition-all [&>svg]:text-[var(--green)]"
         >
           <Mic className="w-4 h-4" /> {label} <span className="text-gray-600">· 25s</span>
         </button>

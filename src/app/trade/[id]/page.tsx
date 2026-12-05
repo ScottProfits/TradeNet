@@ -131,7 +131,7 @@ export default function TradePage() {
       )}
 
       {/* Trader header */}
-      <div className="glass-card rounded-2xl p-5 space-y-4">
+      <div className="feed-card rounded-2xl p-5 space-y-4">
         <div className="flex items-center gap-3">
           <Link href={isSignedIn ? `/profile/${profile.handle}` : "/sign-up"}>
             <SafeAvatar src={profile.avatar_url} alt={profile.handle} initials={profile.handle} className="w-11 h-11" />
@@ -164,7 +164,7 @@ export default function TradePage() {
         )}
 
         {/* Trade stats */}
-        <div className="bg-[var(--bg)] rounded-xl p-4 grid grid-cols-2 gap-4">
+        <div className="bg-black/25 border border-white/[0.06] rounded-xl p-4 grid grid-cols-2 gap-4">
           <div>
             <p className="text-xs text-gray-500 mb-1">Ticker</p>
             <p className="font-bold text-white text-lg">${trade.ticker}</p>
@@ -241,13 +241,13 @@ export default function TradePage() {
 
       {/* Chart — only for signed-in users */}
       {isSignedIn && hasChart && showChart && (
-        <div className="glass-card rounded-2xl overflow-hidden">
+        <div className="feed-card rounded-2xl overflow-hidden">
           <TradingViewChart ticker={trade.ticker} />
         </div>
       )}
 
       {/* Comments — blurred for logged-out */}
-      <div className="glass-card rounded-2xl p-4">
+      <div className="feed-card rounded-2xl p-4">
         <h2 className="text-sm font-semibold text-white mb-1">Trade Talk</h2>
         <p className="text-xs text-gray-500 mb-4">{commentCount} comment{commentCount === 1 ? "" : "s"}</p>
         {isSignedIn ? (

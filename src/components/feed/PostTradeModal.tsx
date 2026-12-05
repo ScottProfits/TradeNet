@@ -294,7 +294,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative solid-menu rounded-2xl w-full max-w-md p-6 space-y-5 max-h-[90vh] overflow-y-auto overflow-x-visible"  style={{ overflowY: 'auto', overflowX: 'visible' }}>
+      <div className="relative feed-card rounded-2xl w-full max-w-md p-6 space-y-5 max-h-[90vh] overflow-y-auto overflow-x-visible"  style={{ overflowY: 'auto', overflowX: 'visible' }}>
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Create Post</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors">
@@ -304,13 +304,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
 
         {/* Tabs */}
         <div
-          className="flex gap-1 rounded-2xl p-1"
-          style={{
-            background: "rgba(255,255,255,0.04)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-            border: "1px solid rgba(255,255,255,0.07)",
-          }}
+          className="field-input flex gap-1 rounded-2xl p-1"
         >
           {(["trade", "post"] as const).map((t) => (
             <button
@@ -350,7 +344,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
               placeholder="Share your thoughts, market analysis, news..."
               rows={4}
               maxLength={500}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
+              className="w-full field-input rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
             />
             <VoiceRecorder clip={postVoice} onChange={setPostVoice} />
             <input ref={postFileRef} type="file" accept="image/*,video/*" className="hidden" onChange={handlePostMediaPick} />
@@ -372,18 +366,18 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
             )}
             {postMedia.length === 0 && (
               <div className="flex gap-2">
-                <button type="button" onClick={() => postFileRef.current?.click()} className="flex-1 border border-dashed border-[var(--border)] rounded-lg py-3 flex items-center justify-center gap-2 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors text-xs">
+                <button type="button" onClick={() => postFileRef.current?.click()} className="flex-1 border border-dashed border-white/15 bg-white/[0.025] rounded-lg py-3 flex items-center justify-center gap-2 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors text-xs">
                   <ImagePlus className="w-4 h-4" /><Video className="w-4 h-4" /> Add up to 3 photos, or a video
                 </button>
                 {nativeVideoCaptureAvailable() && (
-                  <button type="button" onClick={handleNativeRecordPostVideo} className="shrink-0 border border-dashed border-[var(--border)] rounded-lg py-3 px-3 flex items-center justify-center gap-1.5 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors text-xs" title="Record video at full quality">
+                  <button type="button" onClick={handleNativeRecordPostVideo} className="shrink-0 border border-dashed border-white/15 bg-white/[0.025] rounded-lg py-3 px-3 flex items-center justify-center gap-1.5 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors text-xs" title="Record video at full quality">
                     <Video className="w-4 h-4" /> HD
                   </button>
                 )}
               </div>
             )}
             {postMedia.length > 0 && postMedia.length < 3 && postMedia[0].type !== "video" && (
-              <button type="button" onClick={() => postFileRef.current?.click()} className="w-full border border-dashed border-[var(--border)] rounded-lg py-2 flex items-center justify-center gap-2 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors text-xs">
+              <button type="button" onClick={() => postFileRef.current?.click()} className="w-full border border-dashed border-white/15 bg-white/[0.025] rounded-lg py-2 flex items-center justify-center gap-2 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors text-xs">
                 <ImagePlus className="w-3.5 h-3.5" /> Add another photo ({postMedia.length}/3)
               </button>
             )}
@@ -423,7 +417,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                   placeholder="Search ticker..."
                   maxLength={12}
                   required
-                  className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg pl-7 pr-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+                  className="w-full field-input rounded-lg pl-7 pr-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
                 />
               </div>
               {tickerName && (
@@ -470,7 +464,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                     "flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                     direction === "LONG"
                       ? "bg-[var(--green)]/20 text-[var(--green)] border border-[var(--green)]/40"
-                      : "bg-[var(--bg)] text-gray-500 border border-[var(--border)] hover:text-white"
+                      : "raised-pill text-gray-300 hover:text-white"
                   )}
                 >
                   <TrendingUp className="w-3.5 h-3.5" /> Long
@@ -482,7 +476,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                     "flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                     direction === "SHORT"
                       ? "bg-[var(--red)]/20 text-[var(--red)] border border-[var(--red)]/40"
-                      : "bg-[var(--bg)] text-gray-500 border border-[var(--border)] hover:text-white"
+                      : "raised-pill text-gray-300 hover:text-white"
                   )}
                 >
                   <TrendingDown className="w-3.5 h-3.5" /> Short
@@ -502,7 +496,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                   "flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                   pnlSign === "profit"
                     ? "bg-[var(--green)]/20 text-[var(--green)] border border-[var(--green)]/40"
-                    : "bg-[var(--bg)] text-gray-500 border border-[var(--border)] hover:text-white"
+                    : "raised-pill text-gray-300 hover:text-white"
                 )}
               >
                 Profit
@@ -514,7 +508,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                   "flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                   pnlSign === "loss"
                     ? "bg-[var(--red)]/20 text-[var(--red)] border border-[var(--red)]/40"
-                    : "bg-[var(--bg)] text-gray-500 border border-[var(--border)] hover:text-white"
+                    : "raised-pill text-gray-300 hover:text-white"
                 )}
               >
                 Loss
@@ -533,7 +527,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                 type="number"
                 step="0.01"
                 required
-                className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+                className="w-full field-input rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
               />
             </div>
             <div>
@@ -545,13 +539,13 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                 type="number"
                 step="0.01"
                 required
-                className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+                className="w-full field-input rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
               />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs text-gray-500">{qtyType === "shares" ? "Shares" : "Contracts"}</label>
-                <div className="flex bg-[var(--bg)] border border-[var(--border)] rounded-md overflow-hidden text-[10px]">
+                <div className="flex field-input rounded-md overflow-hidden text-[10px]">
                   <button type="button" onClick={() => setQtyType("shares")}
                     className={clsx("px-1.5 py-0.5 transition-colors", qtyType === "shares" ? "bg-[var(--green)] text-black font-semibold" : "text-gray-500")}>
                     Shrs
@@ -568,7 +562,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                 placeholder={qtyType === "shares" ? "100" : "1"}
                 type="number"
                 min="1"
-                className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+                className="w-full field-input rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
               />
               {qtyType === "contracts" && <p className="text-[10px] text-gray-600 mt-0.5">×100 shares each</p>}
             </div>
@@ -601,7 +595,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
               placeholder="What was your thesis? How did it play out?"
               rows={3}
               maxLength={280}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
+              className="w-full field-input rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
             />
           </div>
 
@@ -613,7 +607,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
               onChange={(e) => setStrategy(e.target.value)}
               placeholder="e.g. Momentum breakout, VWAP reclaim, Earnings play..."
               maxLength={100}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+              className="w-full field-input rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
             />
             <div className="mt-2">
               <VoiceRecorder clip={tradeVoice} onChange={setTradeVoice} label="Add a voice note to this trade" />
@@ -665,7 +659,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="flex-1 border border-dashed border-[var(--border)] rounded-lg py-4 flex flex-col items-center gap-2 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors"
+                  className="flex-1 border border-dashed border-white/15 bg-white/[0.025] rounded-lg py-4 flex flex-col items-center gap-2 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors"
                 >
                   <div className="flex gap-3">
                     <ImagePlus className="w-5 h-5" />
@@ -677,7 +671,7 @@ export default function PostTradeModal({ onClose, onPosted, prefill }: Props) {
                   <button
                     type="button"
                     onClick={handleNativeRecordTradeVideo}
-                    className="shrink-0 border border-dashed border-[var(--border)] rounded-lg py-4 px-4 flex flex-col items-center gap-2 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors"
+                    className="shrink-0 border border-dashed border-white/15 bg-white/[0.025] rounded-lg py-4 px-4 flex flex-col items-center gap-2 text-gray-500 hover:border-[var(--green)] hover:text-[var(--green)] transition-colors"
                     title="Record video at full quality"
                   >
                     <Video className="w-5 h-5" />
