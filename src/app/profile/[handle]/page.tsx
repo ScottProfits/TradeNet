@@ -732,9 +732,11 @@ function ProfilePageInner() {
               className="text-center active:scale-95 hover:opacity-80 transition-all"
             >
               <p
-                className="text-[22px] sm:text-2xl font-black leading-none tabular-nums tracking-tight bg-gradient-to-b from-white to-gray-300 bg-clip-text text-transparent"
+                className="text-lg sm:text-xl font-bold italic leading-none tabular-nums bg-gradient-to-b from-white to-gray-300 bg-clip-text text-transparent pr-0.5"
                 style={{
-                  fontFamily: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
+                  // Apple's New York serif in italic — an elegant, slightly
+                  // script-like feel for just these two numbers.
+                  fontFamily: 'ui-serif, "New York", Georgia, "Times New Roman", serif',
                   filter: "drop-shadow(0 0 10px rgba(255,255,255,0.18))",
                 }}
               >
