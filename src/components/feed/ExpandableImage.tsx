@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { clsx } from "clsx";
+import LoadingFullImage from "@/components/feed/LoadingFullImage";
 
 interface ExpandableImageProps {
   src: string;
@@ -39,12 +40,10 @@ export default function ExpandableImage({ src, alt, thumbnailClassName }: Expand
           >
             <X className="w-5 h-5" />
           </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <LoadingFullImage
             src={src}
             alt={alt}
             className="w-[92vw] h-[85vh] object-contain rounded-lg shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
           />
         </div>,
         document.body

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { X } from "lucide-react";
 import { clsx } from "clsx";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
+import LoadingFullImage from "@/components/feed/LoadingFullImage";
 
 interface ImageGalleryProps {
   images: string[];
@@ -114,14 +115,12 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
             onTouchCancel={onTouchEnd}
           >
             {images.map((src, i) => (
-              <div key={i} className="flex items-center justify-center h-full shrink-0" style={{ width: `${100 / images.length}%` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div key={i} className="relative flex items-center justify-center h-full shrink-0" style={{ width: `${100 / images.length}%` }}>
+                <LoadingFullImage
                   src={src}
                   alt={`Post media ${i + 1}`}
                   className="max-w-full max-h-full object-contain"
                   draggable={false}
-                  onClick={(e) => e.stopPropagation()}
                 />
               </div>
             ))}
