@@ -43,7 +43,8 @@ export default function ExpandableImage({ src, alt, thumbnailClassName }: Expand
           <LoadingFullImage
             src={src}
             alt={alt}
-            className="w-[92vw] h-[85vh] object-contain rounded-lg shadow-2xl"
+            wrapperClassName="w-[92vw] h-[85vh]"
+            className="w-full h-full object-contain rounded-lg shadow-2xl"
           />
         </div>,
         document.body

@@ -119,6 +119,7 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
                 <LoadingFullImage
                   src={src}
                   alt={`Post media ${i + 1}`}
+                  wrapperClassName="w-full h-full"
                   className="max-w-full max-h-full object-contain"
                   draggable={false}
                 />
