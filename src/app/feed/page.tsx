@@ -534,7 +534,7 @@ function FeedPageInner() {
                 : <>
                     {followingItems.filter((item) => !deletedIds.has(item.id)).map(renderItem)}
                     <div ref={sentinelRef} />
-                    {loadingMore && <div className="flex justify-center py-6"><CandleLoader size={22} label="Loading older posts" /></div>}
+                    {loadingMore && <div className="flex justify-center pt-4 pb-28 lg:pb-6"><CandleLoader size={22} label="Loading older posts" /></div>}
                   </>
             ) : feedLoading ? (
               <div className="flex justify-center py-12"><CandleLoader size={28} /></div>
@@ -552,7 +552,7 @@ function FeedPageInner() {
               <>
                 {feedItems.filter((item) => !deletedIds.has(item.id)).map(renderItem)}
                 <div ref={sentinelRef} />
-                    {loadingMore && <div className="flex justify-center py-6"><CandleLoader size={22} label="Loading older posts" /></div>}
+                    {loadingMore && <div className="flex justify-center pt-4 pb-28 lg:pb-6"><CandleLoader size={22} label="Loading older posts" /></div>}
               </>
             )}
           </>
