@@ -114,7 +114,7 @@ export default function JournalSection() {
           <BookOpen className="w-4 h-4 text-yellow-400" /> Private Journal
         </h2>
         <div className="flex items-center gap-2">
-          <div className="flex glass-card rounded-lg p-0.5">
+          <div className="flex feed-card rounded-lg p-0.5">
             <button onClick={() => setTab("notes")} className={clsx("px-3 py-1 text-xs font-semibold rounded-md transition-colors", tab === "notes" ? "bg-yellow-500/20 text-yellow-400" : "text-gray-500 hover:text-white")}>
               Notes
             </button>
@@ -162,7 +162,7 @@ export default function JournalSection() {
         <div className="flex justify-center py-6"><CandleLoader size={24} /></div>
       ) : tab === "notes" ? (
         entries.length === 0 ? (
-          <div className="glass-card rounded-2xl p-8 text-center space-y-2">
+          <div className="feed-card rounded-2xl p-8 text-center space-y-2">
             <BookOpen className="w-8 h-8 text-gray-600 mx-auto" />
             <p className="text-gray-500 text-sm">No notes yet. Tap New Note to start journaling.</p>
           </div>
@@ -221,7 +221,7 @@ export default function JournalSection() {
         )
       ) : (
         tradeNotes.length === 0 ? (
-          <div className="glass-card rounded-2xl p-8 text-center">
+          <div className="feed-card rounded-2xl p-8 text-center">
             <p className="text-gray-500 text-sm">No trade notes yet. Open a trade card and tap Journal to add one.</p>
           </div>
         ) : (

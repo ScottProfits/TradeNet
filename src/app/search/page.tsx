@@ -65,7 +65,7 @@ export default function SearchPage() {
     <div className="max-w-xl mx-auto">
       <BackButton iconOnly className="text-gray-400 hover:text-white transition-colors mb-3 lg:hidden" />
       {/* Search bar */}
-      <div className="flex items-center gap-3 glass-card rounded-2xl px-4 py-3 mb-6 focus-within:border-[var(--green)]/50 transition-colors">
+      <div className="flex items-center gap-3 feed-card rounded-2xl px-4 py-3 mb-6 focus-within:border-[var(--green)]/50 transition-colors">
         <Search className="w-5 h-5 text-gray-500 shrink-0" />
         <input
           ref={inputRef}
@@ -111,7 +111,7 @@ export default function SearchPage() {
                 <button
                   key={t.symbol}
                   onClick={() => router.push(`/ticker/${encodeURIComponent(t.symbol)}`)}
-                  className="flex items-center gap-3 glass-card rounded-2xl px-4 py-3 hover:border-[var(--green)]/30 transition-colors text-left"
+                  className="flex items-center gap-3 feed-card rounded-2xl px-4 py-3 hover:border-[var(--green)]/30 transition-colors text-left"
                 >
                   <div className="w-8 h-8 rounded-lg bg-[var(--green)]/10 flex items-center justify-center shrink-0">
                     <TrendingUp className="w-4 h-4 text-[var(--green)]" />
@@ -142,7 +142,7 @@ export default function SearchPage() {
                 <TrendingUp className="w-4 h-4 text-[var(--green)]" />
                 <span className="text-sm font-semibold text-white">Tickers</span>
               </div>
-              <div className="glass-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
+              <div className="feed-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
                 {tickers.slice(0, 6).map((r) => (
                   <button
                     key={r.symbol}
@@ -178,7 +178,7 @@ export default function SearchPage() {
                 <Users className="w-4 h-4 text-[var(--green)]" />
                 <span className="text-sm font-semibold text-white">Traders</span>
               </div>
-              <div className="glass-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
+              <div className="feed-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
                 {users.map((r) => (
                   <button
                     key={r.id}

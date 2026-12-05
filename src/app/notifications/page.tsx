@@ -163,7 +163,7 @@ function NotificationsPageInner() {
             return (
               <div key={group}>
                 <p className="text-xs text-gray-600 uppercase tracking-widest font-semibold mb-3">{group}</p>
-                <div className="glass-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
+                <div className="feed-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
                   {items.map((n) => {
                     const isExplore = n.type === "explore";
                     const isAnnouncement = n.type === "announcement";

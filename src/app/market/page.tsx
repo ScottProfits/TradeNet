@@ -98,7 +98,7 @@ export default function MarketPage() {
           { name: "London", time: marketStatus.lonTime, open: marketStatus.isLondonOpen, flag: "🇬🇧" },
           { name: "New York", time: marketStatus.nyTime, open: marketStatus.isOpen, flag: "🇺🇸" },
         ].map((m) => (
-          <div key={m.name} className={`bg-[var(--card)] border rounded-xl p-4 text-center ${m.open ? "border-green-500/30" : "border-[var(--border)]"}`}>
+          <div key={m.name} className={`feed-card border rounded-xl p-4 text-center ${m.open ? "border-green-500/30" : "border-[var(--border)]"}`}>
             <div className="flex items-center justify-center gap-2 mb-1">
               <span className="text-lg">{m.flag}</span>
               <span className="text-sm font-semibold text-gray-300">{m.name}</span>
@@ -151,7 +151,7 @@ export default function MarketPage() {
           <h2 className="text-base font-bold text-white flex items-center gap-2">
             📅 Economic Calendar <span className="text-xs text-gray-500 font-normal">Next 14 days</span>
           </h2>
-          <div className="glass-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
+          <div className="feed-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
             {upcomingEvents.length === 0 ? (
               <p className="text-center text-gray-600 text-sm py-8">No major events upcoming</p>
             ) : upcomingEvents.map((e, i) => (
@@ -179,7 +179,7 @@ export default function MarketPage() {
         {/* Market News */}
         <div className="space-y-3">
           <h2 className="text-base font-bold text-white">📰 Market News</h2>
-          <div className="glass-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
+          <div className="feed-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
             {news.length === 0 ? (
               <p className="text-center text-gray-600 text-sm py-6">No headlines right now — check back in a few minutes.</p>
             ) : news.map((n, i) => (

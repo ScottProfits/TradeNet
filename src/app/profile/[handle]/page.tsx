@@ -527,7 +527,7 @@ function ProfilePageInner() {
       </div>
 
       {/* Profile header */}
-      <div className="glass-card rounded-2xl p-6">
+      <div className="feed-card rounded-2xl p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-4 min-w-0 flex-1">
           <div className="flex flex-col items-center gap-1.5 flex-shrink-0">
@@ -759,7 +759,7 @@ function ProfilePageInner() {
 
       {/* Trade history */}
       <div className="space-y-3">
-        <div className="flex gap-1 rounded-xl p-1 w-fit" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+        <div className="feed-card flex gap-1 rounded-xl p-1 w-fit">
           <button
             onClick={() => setTradeHistoryTab("history")}
             className={clsx(
@@ -803,7 +803,7 @@ function ProfilePageInner() {
               </h2>
 
               {displayedItems.length === 0 && (
-                <div className="glass-card rounded-2xl p-8 text-center">
+                <div className="feed-card rounded-2xl p-8 text-center">
                   <p className="text-gray-500 text-sm">
                     {tradeHistoryTab === "videos" ? "No videos posted yet." : "No trades posted yet."}
                   </p>
@@ -925,11 +925,11 @@ function ProfilePageInner() {
           </h2>
 
           {likedItems.length === 0 ? (
-            <div className="glass-card rounded-2xl p-8 text-center">
+            <div className="feed-card rounded-2xl p-8 text-center">
               <p className="text-gray-500 text-sm">Nothing liked yet.</p>
             </div>
           ) : (
-            <div className="glass-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
+            <div className="feed-card rounded-2xl overflow-hidden divide-y divide-[var(--border)]">
               {likedItems.map((item) => (
                 <div key={item.id} className="flex items-start gap-3 p-4 hover:bg-white/[0.02] transition-colors">
                   <SafeAvatar src={item.profiles?.avatar_url} alt="" initials={item.profiles?.handle ?? "?"} className="w-9 h-9 text-xs" />

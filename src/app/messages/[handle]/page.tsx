@@ -268,7 +268,7 @@ function ChatPageInner() {
   return (
     <div className="max-w-xl mx-auto flex flex-col h-[calc(100dvh-96px)]">
       {/* Header */}
-      <div className="glass-card rounded-t-2xl px-4 py-3 flex items-center gap-3 flex-shrink-0">
+      <div className="feed-card rounded-t-2xl px-4 py-3 flex items-center gap-3 flex-shrink-0">
         <BackButton fallbackHref="/messages" iconOnly className="text-gray-500 hover:text-white transition-colors" />
         <SafeAvatar src={partner?.avatar_url} alt={partner?.handle ?? handle} initials={partner?.handle ?? handle} className="w-9 h-9 text-sm" />
         <div className="flex items-center gap-1.5">
@@ -283,7 +283,7 @@ function ChatPageInner() {
       <div
         ref={scrollContainerRef}
         onScroll={() => { stickToBottom.current = isNearBottom(); }}
-        className="flex-1 overflow-y-auto glass-card border-t-0 border-b-0 rounded-none p-4 space-y-3"
+        className="flex-1 overflow-y-auto bg-[#16181f] border-x border-white/[0.07] rounded-none p-4 space-y-3"
       >
         {!loaded && messages.length === 0 && (
           <div className="flex justify-center pt-10 text-gray-500">
@@ -382,7 +382,7 @@ function ChatPageInner() {
       )}
 
       {/* Input */}
-      <div className="glass-card rounded-b-2xl px-4 py-3 flex-shrink-0 space-y-2">
+      <div className="feed-card rounded-b-2xl px-4 py-3 flex-shrink-0 space-y-2">
         {uploadPct !== null && <p className="text-xs text-gray-400">Uploading {uploadPct}%</p>}
         {mediaPreview && (
           <div className="relative inline-block">

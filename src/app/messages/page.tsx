@@ -78,7 +78,7 @@ export default function MessagesPage() {
       <BackButton iconOnly className="text-gray-400 hover:text-white transition-colors" />
       <h1 className="text-2xl font-bold text-white">Messages</h1>
 
-      <div className="glass-card rounded-2xl overflow-hidden">
+      <div className="feed-card rounded-2xl overflow-hidden">
         {convos.length === 0 && (
           <div className="p-12 text-center">
             <MessageSquare className="w-10 h-10 text-gray-600 mx-auto mb-3" />
