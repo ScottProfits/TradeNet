@@ -11,7 +11,7 @@ import ExpandableVideo from "@/components/feed/ExpandableVideo";
 import VoiceNote from "@/components/feed/VoiceNote";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import CommentSection from "@/components/feed/CommentSection";
-import CommentPill from "@/components/feed/CommentPill";
+import CommentPill, { actionPillClass } from "@/components/feed/CommentPill";
 import DeleteSheet from "@/components/ui/DeleteSheet";
 import DotsMenu from "@/components/ui/DotsMenu";
 import EditTradeModal from "@/components/feed/EditTradeModal";
@@ -286,12 +286,7 @@ export default function TradeCard({ trade, trader, imageUrl, avatarUrl, strategy
         <CommentPill onOpen={() => toggleComments("text")} active={showComments && openAs?.mode === "text"} />
         <button
           onClick={() => toggleComments("voice")}
-          className={clsx(
-            "shrink-0 flex items-center gap-1 rounded-md border px-2 py-[2px] text-[12px] transition-colors",
-            showComments && openAs?.mode === "voice"
-              ? "border-[var(--green)]/50 text-[var(--green)] bg-[var(--green)]/10"
-              : "border-white/[0.08] bg-white/[0.03] text-gray-500 hover:text-gray-300 hover:border-white/15"
-          )}
+          className={clsx(actionPillClass(showComments && openAs?.mode === "voice"), "px-3 py-[3px]")}
           aria-label="Voice comment"
         >
           <Mic className="w-3.5 h-3.5" /> Voice
