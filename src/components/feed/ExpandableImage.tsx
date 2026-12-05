@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { X } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { clsx } from "clsx";
 import LoadingFullImage from "@/components/feed/LoadingFullImage";
 
@@ -15,11 +15,40 @@ interface ExpandableImageProps {
 
 export default function ExpandableImage({ src, alt, thumbnailClassName }: ExpandableImageProps) {
   const [open, setOpen] = useState(false);
+  const [thumbLoaded, setThumbLoaded] = useState(false);
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={clsx("block w-full cursor-zoom-in", thumbnailClassName ? "h-full" : undefined)}>
-        <Image src={src} alt={alt} width={600} height={300} className={clsx("w-full object-cover", thumbnailClassName ?? "max-h-80")} />
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={clsx(
+          "relative block w-full cursor-zoom-in",
+          thumbnailClassName ? "h-full" : undefined,
+          // Hold space + show a spinner until the picture arrives, instead of
+          // an empty gap (slow on a weak signal).
+          !thumbLoaded && "bg-white/[0.04] rounded-lg",
+          !thumbLoaded && !thumbnailClassName && "min-h-48"
+        )}
+      >
+        {!thumbLoaded && (
+          <span className="absolute inset-0 flex items-center justify-center text-white/50">
+            <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading image" />
+          </span>
+        )}
+        <Image
+          src={src}
+          alt={alt}
+          width={600}
+          height={300}
+          onLoad={() => setThumbLoaded(true)}
+          onError={() => setThumbLoaded(true)}
+          className={clsx(
+            "w-full object-cover transition-opacity duration-200",
+            thumbnailClassName ?? "max-h-80",
+            thumbLoaded ? "opacity-100" : "opacity-0"
+          )}
+        />
       </button>
 
       {open && createPortal(

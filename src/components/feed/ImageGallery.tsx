@@ -72,7 +72,7 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
             key={i}
             type="button"
             onClick={() => setOpenIndex(i)}
-            className="aspect-square cursor-zoom-in"
+            className="aspect-square cursor-zoom-in bg-white/[0.04]"
           >
             <Image src={src} alt={`Post media ${i + 1}`} width={300} height={300} className="w-full h-full object-cover" />
           </button>
