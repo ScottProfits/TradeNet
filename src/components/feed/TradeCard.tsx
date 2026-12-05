@@ -19,6 +19,7 @@ import { isVideoUrl } from "@/lib/isVideoUrl";
 import { isToday } from "@/lib/timeAgo";
 import { getLikeOverride, setLikeOverride, clearLikeOverride } from "@/lib/likeCache";
 import { RepostBanner, RepostButton, type Reposter } from "@/components/feed/Repost";
+import { primeKeyboard } from "@/lib/keyboard";
 
 interface TradeCardProps {
   trade: Trade;
@@ -52,7 +53,20 @@ export default function TradeCard({ trade, trader, imageUrl, avatarUrl, strategy
   const [showComments, setShowComments] = useState(false);
   const [openAs, setOpenAs] = useState<{ mode: "text" | "voice"; n: number } | null>(null);
   const toggleComments = (mode: "text" | "voice") => {
-    if (showComments && openAs?.mode === mode) { setShowComments(false); setOpenAs(null); return; }
+    if (showComments && openAs?.mode === mode) {
+      // Open but the box isn't focused (keyboard didn't come up) — focus it
+      // rather than closing the thread out from under the user.
+      const typing = document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA";
+      if (mode === "text" && !typing) {
+        primeKeyboard();
+        setOpenAs((prev) => ({ mode, n: (prev?.n ?? 0) + 1 }));
+        return;
+      }
+      setShowComments(false);
+      setOpenAs(null);
+      return;
+    }
+    if (mode === "text") primeKeyboard();
     setShowComments(true);
     setOpenAs((prev) => ({ mode, n: (prev?.n ?? 0) + 1 }));
   };

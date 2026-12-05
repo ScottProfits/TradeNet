@@ -57,3 +57,20 @@ export function keepAboveKeyboard(el: HTMLElement | null) {
     timers.forEach(clearTimeout);
   }, 2500);
 }
+
+// iOS only raises the keyboard for a focus() made during the tap itself. The
+// comment box mounts a moment after the tap, so focus a throwaway field now
+// (keyboard comes up) and let the real input take focus over from it once it
+// renders — focus moving between fields keeps the keyboard up.
+export function primeKeyboard() {
+  if (typeof document === "undefined") return;
+  const tmp = document.createElement("input");
+  tmp.setAttribute("aria-hidden", "true");
+  tmp.tabIndex = -1;
+  // 16px stops iOS zooming in; fixed + transparent so nothing moves.
+  tmp.style.cssText =
+    "position:fixed;top:40%;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none;";
+  document.body.appendChild(tmp);
+  tmp.focus({ preventScroll: true });
+  setTimeout(() => tmp.remove(), 1500);
+}

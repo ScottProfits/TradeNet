@@ -10,6 +10,7 @@ import VoiceNote from "@/components/feed/VoiceNote";
 import { supabase } from "@/lib/supabase";
 import { extFor, voiceRecordingSupported } from "@/lib/voice";
 import { keepAboveKeyboard } from "@/lib/keyboard";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Comment {
   id: string;
@@ -283,7 +284,7 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
   return (
     <div className="space-y-3 pt-1 border-t border-[var(--border)]">
       {loading ? (
-        <p className="text-xs text-gray-600 py-2">Loading comments...</p>
+        <div className="flex justify-center py-3"><CandleLoader size={20} label="Loading comments" /></div>
       ) : (
         <>
           {topLevel.length === 0 && (
