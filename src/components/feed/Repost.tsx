@@ -61,7 +61,7 @@ export function RepostButton({
   count?: number;
   ownPost?: boolean;
 }) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, isLoaded } = useAuth();
   const [reposted, setReposted] = useState(initialReposted);
   const [n, setN] = useState(count);
   const [busy, setBusy] = useState(false);
@@ -74,7 +74,9 @@ export function RepostButton({
   useEffect(() => { if (!touchedRef.current) setReposted(initialReposted); }, [initialReposted]);
   useEffect(() => { if (!touchedRef.current) setN(count); }, [count]);
 
-  if (ownPost) return null;
+  // Until sign-in has loaded we can't tell whose post this is (ownPost is
+  // false for everyone), so don't flash the button on the user's own posts.
+  if (ownPost || !isLoaded) return null;
 
   async function toggle() {
     if (!isSignedIn || busy) return;
