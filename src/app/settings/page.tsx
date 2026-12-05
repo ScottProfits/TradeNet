@@ -251,7 +251,7 @@ export default function SettingsPage() {
       )}
       <h1 className="text-2xl font-bold text-white">{isNewUser ? "Complete Your Profile" : "Profile Settings"}</h1>
 
-      <div className="glass-card rounded-2xl p-6 space-y-6">
+      <div className="feed-card rounded-2xl p-6 space-y-6">
 
         {/* Avatar upload */}
         <div className="flex flex-col items-center gap-3">
@@ -281,7 +281,7 @@ export default function SettingsPage() {
         <form onSubmit={handleSave} className="space-y-4">
           <div>
             <label className="text-sm text-gray-400 mb-1 block">Handle</label>
-            <div className="flex items-center bg-[var(--bg)] border border-[var(--border)] rounded-lg overflow-hidden focus-within:border-[var(--green)]">
+            <div className="flex items-center field-input rounded-lg overflow-hidden focus-within:border-[var(--green)]">
               <span className="pl-3 text-gray-500 text-sm">@</span>
               <input
                 value={handle}
@@ -302,7 +302,7 @@ export default function SettingsPage() {
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Your Name"
               maxLength={50}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+              className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
             />
           </div>
 
@@ -311,7 +311,7 @@ export default function SettingsPage() {
             <select
               value={tradingStyle}
               onChange={(e) => setTradingStyle(e.target.value)}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[var(--green)]"
+              className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[var(--green)]"
             >
               <option value="">Select your trading style</option>
               <option value="Day Trader">Day Trader</option>
@@ -328,7 +328,7 @@ export default function SettingsPage() {
             <select
               value={brokerage}
               onChange={(e) => setBrokerage(e.target.value)}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[var(--green)]"
+              className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[var(--green)]"
             >
               <option value="">Select your brokerage</option>
               <option>TD Ameritrade</option>
@@ -355,7 +355,7 @@ export default function SettingsPage() {
               placeholder="Tell traders about your style..."
               maxLength={160}
               rows={3}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
+              className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
             />
             <p className="text-xs text-gray-600 mt-1">{bio.length}/160</p>
           </div>
@@ -378,7 +378,7 @@ export default function SettingsPage() {
                     value={s.value}
                     onChange={(e) => s.set(e.target.value)}
                     placeholder={s.placeholder}
-                    className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+                    className="w-full field-input rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
                   />
                 </div>
               </div>
@@ -412,13 +412,13 @@ export default function SettingsPage() {
               onChange={(e) => setProductLinkLabel(e.target.value)}
               placeholder="Button text, e.g. Get My Indicator"
               maxLength={40}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+              className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
             />
             <input
               value={productLinkUrl}
               onChange={(e) => setProductLinkUrl(e.target.value)}
               placeholder="ryzr.app/indicator"
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+              className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
             />
           </div>
 
@@ -451,7 +451,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Verification request */}
-      <div className="glass-card rounded-2xl p-6 space-y-4">
+      <div className="feed-card rounded-2xl p-6 space-y-4">
         <div className="flex items-center gap-2">
           <VerifiedBadge className="w-5 h-5" />
           <h2 className="font-bold text-white">Request Verification</h2>
@@ -489,7 +489,7 @@ export default function SettingsPage() {
               placeholder="Tell us about yourself — social media following, trading experience, why you'd be a good fit for verification..."
               rows={4}
               maxLength={500}
-              className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
+              className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
             />
             <button
               onClick={async () => {
@@ -515,7 +515,7 @@ export default function SettingsPage() {
       {/* Creator earnings */}
       <Link
         href="/settings/earnings"
-        className="web-only glass-card rounded-2xl p-6 flex items-center justify-between gap-3 hover:border-[var(--green)]/40 transition-colors"
+        className="web-only feed-card rounded-2xl p-6 flex items-center justify-between gap-3 hover:border-[var(--green)]/40 transition-colors"
       >
         <div className="flex items-center gap-2">
           <DollarSign className="w-5 h-5 text-[var(--green)]" />
@@ -530,7 +530,7 @@ export default function SettingsPage() {
       {/* Sell a product — self-serve pricing, same destination-charge/Connect
           pattern as paid channels. Shows on your profile as a dedicated
           button once priced. */}
-      <div className="web-only glass-card rounded-2xl p-6 space-y-4">
+      <div className="web-only feed-card rounded-2xl p-6 space-y-4">
         <div>
           <h2 className="font-bold text-white">Sell a product</h2>
           <p className="text-xs text-gray-500 mt-1">
@@ -551,14 +551,14 @@ export default function SettingsPage() {
             value={prodTitle}
             onChange={(e) => setProdTitle(e.target.value)}
             placeholder="Title, e.g. HTF Swings Indicator"
-            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+            className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
           />
           <textarea
             value={prodDesc}
             onChange={(e) => setProdDesc(e.target.value)}
             placeholder="Short description buyers will see"
             rows={2}
-            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
+            className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
           />
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-500">$</span>
@@ -567,7 +567,7 @@ export default function SettingsPage() {
               onChange={(e) => setProdPrice(e.target.value)}
               placeholder="19.99"
               inputMode="decimal"
-              className="flex-1 bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
+              className="flex-1 field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)]"
             />
             <span className="text-sm text-gray-500">/month</span>
           </div>
@@ -576,7 +576,7 @@ export default function SettingsPage() {
             onChange={(e) => setProdDelivery(e.target.value)}
             placeholder="What a buyer sees right after paying — a link, instructions to DM you their username, etc."
             rows={2}
-            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
+            className="w-full field-input rounded-lg px-3 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--green)] resize-none"
           />
 
           {prodError && <p className="text-[var(--red)] text-sm">{prodError}</p>}
@@ -604,7 +604,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Broker Connections */}
-      <div className="glass-card rounded-2xl p-6 space-y-4">
+      <div className="feed-card rounded-2xl p-6 space-y-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-[var(--green)]" />
           <h2 className="font-bold text-white">Broker Connections</h2>
@@ -770,7 +770,7 @@ export default function SettingsPage() {
       )}
 
       {/* Danger Zone */}
-      <div ref={dangerZoneRef} className="glass-card rounded-2xl p-6" style={{ borderColor: "rgba(255,77,77,0.25)" }}>
+      <div ref={dangerZoneRef} className="feed-card feed-card-loss rounded-2xl p-6" style={{ borderColor: "rgba(255,77,77,0.25)" }}>
         <button
           onClick={() => setDangerZoneOpen((o) => !o)}
           className="w-full flex items-center justify-between gap-2"
@@ -813,7 +813,7 @@ export default function SettingsPage() {
 
       {deleteWarnOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4" onClick={() => setDeleteWarnOpen(false)}>
-          <div className="solid-menu rounded-2xl w-full max-w-sm p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div className="feed-card rounded-2xl w-full max-w-sm p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <div className="bg-[var(--red)]/10 border border-[var(--red)]/30 rounded-xl p-2.5">
                 <Trash2 className="w-5 h-5 text-[var(--red)]" />
@@ -840,7 +840,7 @@ export default function SettingsPage() {
 
       {deleteConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4" onClick={() => !deleting && setDeleteConfirmOpen(false)}>
-          <div className="solid-menu rounded-2xl w-full max-w-sm p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div className="feed-card rounded-2xl w-full max-w-sm p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <div className="bg-[var(--red)]/10 border border-[var(--red)]/30 rounded-xl p-2.5">
                 <Trash2 className="w-5 h-5 text-[var(--red)]" />
@@ -856,7 +856,7 @@ export default function SettingsPage() {
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                 placeholder="DELETE"
-                className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--red)]"
+                className="w-full field-input rounded-lg px-3 py-2 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-[var(--red)]"
               />
             </div>
             <div className="flex gap-3">

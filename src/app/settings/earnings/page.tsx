@@ -65,7 +65,7 @@ function EarningsInner() {
         <DollarSign className="w-6 h-6 text-[var(--green)]" /> Creator earnings
       </h1>
 
-      <div className="glass-card rounded-2xl p-5 space-y-4">
+      <div className="feed-card rounded-2xl p-5 space-y-4">
         {!status && <div className="flex justify-center py-6"><CandleLoader size={28} /></div>}
 
         {status && status.payoutsEnabled && (
