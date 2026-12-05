@@ -178,16 +178,13 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
     if (!entityId) return;
     fetch(`/api/comments?${paramKey}=${entityId}`)
       .then((r) => r.ok ? r.json() : [])
-      .then((d: Comment[]) => {
+      .then((d: (Comment & { like_count?: number; liked_by_me?: boolean })[]) => {
+        // Likes come with the comments, so everything appears at once.
+        setLikeCounts(Object.fromEntries(d.map((c) => [c.id, c.like_count ?? 0])));
+        setLikedMap(Object.fromEntries(d.map((c) => [c.id, !!c.liked_by_me])));
         setComments(d);
         setLoading(false);
         onCountLoaded?.(d.length);
-        if (d.length) {
-          const ids = d.map((c) => c.id).join(",");
-          fetch(`/api/comment-likes?commentIds=${ids}`)
-            .then((r) => r.ok ? r.json() : { counts: {}, liked: {} })
-            .then(({ counts, liked }) => { setLikeCounts(counts); setLikedMap(liked); });
-        }
       });
   }, [entityId, paramKey]);
 

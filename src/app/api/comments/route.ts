@@ -48,8 +48,25 @@ export async function GET(req: NextRequest) {
   if (tradeId) query.eq("trade_id", tradeId);
   if (postId) query.eq("post_id", postId);
 
-  const { data } = await query;
-  return Response.json(data ?? []);
+  const [{ data }, { userId }] = await Promise.all([query, auth()]);
+  const comments = data ?? [];
+  if (!comments.length) return Response.json([]);
+
+  // Include each comment's likes so they show up with the comments instead
+  // of popping in after a second request.
+  const ids = comments.map((c) => c.id);
+  const [{ data: likeRows }, { data: mine }] = await Promise.all([
+    supabaseAdmin.from("comment_likes").select("comment_id").in("comment_id", ids),
+    userId
+      ? supabaseAdmin.from("comment_likes").select("comment_id").eq("user_id", userId).in("comment_id", ids)
+      : Promise.resolve({ data: [] as { comment_id: string }[] }),
+  ]);
+  const counts: Record<string, number> = {};
+  likeRows?.forEach((r) => { counts[r.comment_id] = (counts[r.comment_id] ?? 0) + 1; });
+  const likedIds = new Set((mine ?? []).map((r) => r.comment_id));
+  return Response.json(
+    comments.map((c) => ({ ...c, like_count: counts[c.id] ?? 0, liked_by_me: likedIds.has(c.id) }))
+  );
 }
 
 export async function POST(req: NextRequest) {
