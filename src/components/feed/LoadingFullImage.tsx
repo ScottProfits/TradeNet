@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Loader2, ImageOff } from "lucide-react";
+import { ImageOff } from "lucide-react";
 import { clsx } from "clsx";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 // The feed thumbnail is next/image's 1200px copy, so it's usually already in
 // the browser cache — show it instantly while the original (phone photos can
@@ -77,7 +78,7 @@ export default function LoadingFullImage({
       {state !== "loaded" && !previewOk && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 pointer-events-none text-white/70">
           {state === "loading" ? (
-            <Loader2 className="w-8 h-8 animate-spin" aria-label="Loading image" />
+            <CandleLoader size={32} label="Loading image" />
           ) : (
             <>
               <ImageOff className="w-7 h-7" />
@@ -88,7 +89,7 @@ export default function LoadingFullImage({
       )}
       {/* While upgrading from the preview, a small spinner in the corner. */}
       {previewOk && state === "loading" && (
-        <Loader2 className="absolute bottom-3 right-3 w-5 h-5 animate-spin text-white/60" aria-label="Loading full image" />
+        <CandleLoader size={16} label="Loading full image" className="absolute bottom-3 right-3" />
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

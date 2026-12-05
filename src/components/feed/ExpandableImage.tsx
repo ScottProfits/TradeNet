@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { X, Loader2 } from "lucide-react";
+import { X } from "lucide-react";
 import { clsx } from "clsx";
 import LoadingFullImage from "@/components/feed/LoadingFullImage";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface ExpandableImageProps {
   src: string;
@@ -33,7 +34,7 @@ export default function ExpandableImage({ src, alt, thumbnailClassName }: Expand
       >
         {!thumbLoaded && (
           <span className="absolute inset-0 flex items-center justify-center text-white/50">
-            <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading image" />
+            <CandleLoader size={24} label="Loading image" />
           </span>
         )}
         <Image

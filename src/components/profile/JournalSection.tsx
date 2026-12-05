@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { clsx } from "clsx";
 import { Plus, Trash2, Check, TrendingUp, TrendingDown, BookOpen, X, Pencil } from "lucide-react";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface TradeNote {
   id: string;
@@ -158,7 +159,7 @@ export default function JournalSection() {
       )}
 
       {loading ? (
-        <p className="text-gray-500 text-sm text-center py-6">Loading...</p>
+        <div className="flex justify-center py-6"><CandleLoader size={24} /></div>
       ) : tab === "notes" ? (
         entries.length === 0 ? (
           <div className="glass-card rounded-2xl p-8 text-center space-y-2">

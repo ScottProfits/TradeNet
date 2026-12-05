@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase";
 import AvatarCropModal from "@/components/ui/AvatarCropModal";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 export default function SettingsPage() {
   const { userId } = useAuth();
@@ -230,7 +231,7 @@ export default function SettingsPage() {
   if (loading && !me) {
     return (
       <div className="max-w-xl mx-auto pt-20 text-center">
-        <p className="text-gray-500 text-sm">Loading...</p>
+        <div className="flex justify-center py-6"><CandleLoader size={28} /></div>
       </div>
     );
   }

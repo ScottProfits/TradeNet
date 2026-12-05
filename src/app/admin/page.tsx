@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 const ADMIN_ID = "user_3FjHwLbvzd59NATWEJDb6dwguxh";
 
@@ -70,7 +71,7 @@ export default function AdminPage() {
 
   if (loading) return (
     <div className="max-w-2xl mx-auto pt-20 text-center">
-      <p className="text-gray-500 text-sm">Loading...</p>
+      <div className="flex justify-center py-6"><CandleLoader size={28} /></div>
     </div>
   );
 

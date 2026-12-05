@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef, Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
-import { Send, Heart, ImagePlus, Video, X, Loader2 } from "lucide-react";
+import { Send, Heart, ImagePlus, Video, X } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
 import DeleteSheet from "@/components/ui/DeleteSheet";
 import Link from "next/link";
@@ -17,6 +17,7 @@ import { VIDEO_POSTER_DATA_URI } from "@/lib/videoPoster";
 import { extractVideoThumbnail } from "@/lib/extractVideoThumbnail";
 import { uploadMedia, checkUploadSize } from "@/lib/upload";
 import { demoPartner, demoMessages, demoAutoReplies } from "@/lib/demoData";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Message {
   id: string;
@@ -286,7 +287,7 @@ function ChatPageInner() {
       >
         {!loaded && messages.length === 0 && (
           <div className="flex justify-center pt-10 text-gray-500">
-            <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading messages" />
+            <CandleLoader size={26} label="Loading messages" />
           </div>
         )}
         {loaded && messages.length === 0 && (

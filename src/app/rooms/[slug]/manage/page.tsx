@@ -9,6 +9,7 @@ import SafeAvatar from "@/components/ui/SafeAvatar";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { supabase } from "@/lib/supabase";
 import { errorMessage } from "@/lib/apiError";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Room {
   id: string; name: string; slug: string; description: string | null;
@@ -248,7 +249,7 @@ export default function ManageRoomPage() {
   }
 
   if (forbidden) return <p className="text-gray-500 text-sm text-center pt-20">You don&apos;t manage this channel.</p>;
-  if (!room) return <p className="text-gray-500 text-sm text-center pt-20">Loading...</p>;
+  if (!room) return <div className="flex justify-center pt-24"><CandleLoader size={30} /></div>;
 
   const isOwner = me?.role === "owner";
 

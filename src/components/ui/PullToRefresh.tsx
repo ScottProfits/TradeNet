@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Loader2, ArrowDown } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 const PULL_THRESHOLD = 95;
 const MAX_PULL = 140;
@@ -83,7 +84,7 @@ export default function PullToRefresh({ onRefresh, children }: { onRefresh: () =
         }}
       >
         {refreshing ? (
-          <Loader2 className="w-5 h-5 text-[var(--green)] animate-spin" />
+          <CandleLoader size={20} label="Refreshing" />
         ) : (
           <ArrowDown
             className="w-5 h-5 text-[var(--green)] transition-transform duration-150"

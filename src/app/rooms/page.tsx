@@ -8,6 +8,7 @@ import BackButton from "@/components/ui/BackButton";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { paidRoomClass } from "@/lib/paidContent";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Room {
   id: string;
@@ -75,7 +76,7 @@ export default function RoomsPage() {
         </Link>
       </div>
 
-      {loading && <p className="text-gray-500 text-sm text-center pt-6">Loading...</p>}
+      {loading && <div className="flex justify-center pt-8"><CandleLoader size={28} /></div>}
 
       {!loading && mine.length > 0 && (
         <section className="space-y-2.5">

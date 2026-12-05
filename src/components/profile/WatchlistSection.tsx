@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { Plus, X, TrendingUp, TrendingDown, Search, Loader2 } from "lucide-react";
+import { Plus, X, TrendingUp, TrendingDown, Search } from "lucide-react";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface WatchItem {
   id: string;
@@ -159,7 +160,7 @@ export default function WatchlistSection({ handle, isOwner, open, onClose }: Pro
                   className="flex items-center gap-1.5 text-[10px] tracking-[0.12em] font-semibold uppercase px-3 py-1.5 rounded-lg transition-all"
                   style={{ background: "rgba(0,200,150,0.12)", border: "1px solid rgba(0,200,150,0.3)", color: "#00C896" }}
                 >
-                  {adding ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
+                  {adding ? <CandleLoader size={10} /> : <Plus className="w-3 h-3" />}
                   Add
                 </button>
                 {showSearch && (
@@ -174,7 +175,7 @@ export default function WatchlistSection({ handle, isOwner, open, onClose }: Pro
                         placeholder="Search symbol or name..."
                         className="bg-transparent text-sm text-white placeholder-gray-600 outline-none flex-1"
                       />
-                      {searching && <Loader2 className="w-3.5 h-3.5 animate-spin text-gray-500" />}
+                      {searching && <CandleLoader size={12} />}
                     </div>
                     {searchResults.length > 0 && (
                       <div className="py-1">

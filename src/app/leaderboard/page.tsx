@@ -9,6 +9,7 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import BackButton from "@/components/ui/BackButton";
 import { demoLeaderboard } from "@/lib/demoData";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface LeaderEntry {
   profile: {
@@ -94,7 +95,7 @@ function LeaderboardPageInner() {
 
       <div className="glass-card rounded-2xl overflow-hidden">
         {loading ? (
-          <div className="py-16 text-center text-gray-500 text-sm">Loading...</div>
+          <div className="flex justify-center py-16"><CandleLoader size={28} /></div>
         ) : data.length === 0 ? (
           <div className="py-16 text-center space-y-2">
             <p className="text-gray-400 font-medium">No trades posted yet</p>

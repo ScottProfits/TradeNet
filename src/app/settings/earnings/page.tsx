@@ -5,6 +5,7 @@ import { DollarSign, ExternalLink } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
 import { errorMessage } from "@/lib/apiError";
 import { nativeQuery, openExternal } from "@/lib/externalBrowser";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 export default function EarningsPage() {
   return (
@@ -65,7 +66,7 @@ function EarningsInner() {
       </h1>
 
       <div className="glass-card rounded-2xl p-5 space-y-4">
-        {!status && <p className="text-gray-500 text-sm">Loading...</p>}
+        {!status && <div className="flex justify-center py-6"><CandleLoader size={28} /></div>}
 
         {status && status.payoutsEnabled && (
           <>

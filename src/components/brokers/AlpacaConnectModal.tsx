@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { X, ShieldCheck, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { X, ShieldCheck, CheckCircle, AlertCircle } from "lucide-react";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Props {
   onClose: () => void;
@@ -136,7 +137,7 @@ export default function AlpacaConnectModal({ onClose, onSuccess }: Props) {
             >
               {status === "loading" ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00C896]" />
+                  <CandleLoader size={12} />
                   <span className="text-[11px] tracking-[0.15em] font-semibold uppercase text-[#00C896]">
                     Verifying...
                   </span>

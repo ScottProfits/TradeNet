@@ -23,6 +23,7 @@ import { timeAgo } from "@/lib/timeAgo";
 import { isVideoUrl } from "@/lib/isVideoUrl";
 import { WEB_ONLY } from "@/lib/paidContent";
 import { demoProfileData, demoLikedItems } from "@/lib/demoData";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 function nameSizeClass(name: string): string {
   const len = name.length;
@@ -456,7 +457,7 @@ function ProfilePageInner() {
   if (!data) {
     return (
       <div className="max-w-2xl mx-auto pt-20 text-center">
-        <p className="text-gray-500 text-sm">Loading...</p>
+        <div className="flex justify-center py-6"><CandleLoader size={28} /></div>
       </div>
     );
   }
@@ -1039,7 +1040,7 @@ function ProfilePageInner() {
               </button>
             </div>
             <div className="overflow-y-auto flex-1 p-2">
-              {modalLoading && <p className="text-center text-gray-500 text-sm py-6">Loading...</p>}
+              {modalLoading && <div className="flex justify-center py-6"><CandleLoader size={24} /></div>}
               {!modalLoading && modalUsers.length === 0 && (
                 <p className="text-center text-gray-500 text-sm py-6">No {modal} yet.</p>
               )}

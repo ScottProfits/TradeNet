@@ -3,6 +3,7 @@ import { useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { demoProfileData } from "@/lib/demoData";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 export default function MyProfileRedirect() {
   return (
@@ -32,7 +33,7 @@ function MyProfileRedirectInner() {
 
   return (
     <div className="flex items-center justify-center min-h-screen">
-      <div className="w-6 h-6 border-2 border-[var(--green)] border-t-transparent rounded-full animate-spin" />
+      <CandleLoader size={26} />
     </div>
   );
 }

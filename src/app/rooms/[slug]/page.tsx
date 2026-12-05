@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
-import { Send, Hash, Lock, Plus, Users, Trash2, Flag, ImagePlus, Mic, X, ChevronLeft, Megaphone, Pencil, Share2, Ban, Pin, PinOff, Loader2 } from "lucide-react";
+import { Send, Hash, Lock, Plus, Users, Trash2, Flag, ImagePlus, Mic, X, ChevronLeft, Megaphone, Pencil, Share2, Ban, Pin, PinOff } from "lucide-react";
 import BackButton from "@/components/ui/BackButton";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
@@ -23,6 +23,7 @@ import { errorMessage } from "@/lib/apiError";
 import { nativeQuery, openExternal } from "@/lib/externalBrowser";
 import NotAvailableInApp from "@/components/ui/NotAvailableInApp";
 import { useHidesPaidContent } from "@/lib/paidContent";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 const REACTIONS = ["👍", "🔥", "😂", "🚀", "💯", "👀", "❤️", "🎯"];
 
@@ -580,7 +581,7 @@ function RoomPageInner() {
   if (loading)
     return (
       <div className="flex justify-center pt-24 text-gray-500">
-        <Loader2 className="w-7 h-7 animate-spin" aria-label="Loading channel" />
+        <CandleLoader size={30} label="Loading channel" />
       </div>
     );
   if (!room) return <p className="text-gray-500 text-sm text-center pt-20">Room not found.</p>;
@@ -832,7 +833,7 @@ function RoomPageInner() {
             <div key={activeChannel} ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
               {messages.length === 0 && loadedChannel !== activeChannel && (
                 <div className="flex justify-center pt-10 text-gray-500">
-                  <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading messages" />
+                  <CandleLoader size={26} label="Loading messages" />
                 </div>
               )}
               {messages.length === 0 && loadedChannel === activeChannel && (

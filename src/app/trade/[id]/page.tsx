@@ -13,6 +13,7 @@ import VoiceNote from "@/components/feed/VoiceNote";
 import CommentSection from "@/components/feed/CommentSection";
 import TradingViewChart, { chartAvailable } from "@/components/ui/TradingViewChart";
 import { openExternal } from "@/lib/externalBrowser";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface TradeDetail {
   id: string;
@@ -105,7 +106,7 @@ export default function TradePage() {
   );
 
   if (!trade) return (
-    <div className="max-w-2xl mx-auto py-16 text-center text-gray-500 text-sm">Loading...</div>
+    <div className="max-w-2xl mx-auto py-16 flex justify-center"><CandleLoader size={30} /></div>
   );
 
   const profile = trade.profiles;

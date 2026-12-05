@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { Radio, X, Loader2, Volume2, VolumeX, Maximize2, Play, Pause, Mic, MicOff, Eye } from "lucide-react";
+import { Radio, X, Volume2, VolumeX, Maximize2, Play, Pause, Mic, MicOff, Eye } from "lucide-react";
 import { startBroadcast, watchStream, localDay, type Broadcast } from "@/lib/streamClient";
 import { VOICE_PLAYBACK_EVENT } from "@/lib/voice";
 import Link from "next/link";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
+import CandleLoader from "@/components/ui/CandleLoader";
 
 interface Viewer {
   id: string;
@@ -670,7 +671,7 @@ export default function ChannelLive({
             disabled={starting}
             className="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
           >
-            {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Radio className="w-4 h-4" />}
+            {starting ? <CandleLoader size={13} /> : <Radio className="w-4 h-4" />}
             {starting ? "Starting…" : "Go live — share your screen"}
           </button>
           <button

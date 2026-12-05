@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Play, Pause, Loader2 } from "lucide-react";
+import { X, Play, Pause } from "lucide-react";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 import CandleLoader from "@/components/ui/CandleLoader";
 
@@ -150,7 +150,7 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
           </button>
           {buffering && (
             <div className="absolute inset-0 z-[5] flex items-center justify-center pointer-events-none text-white/80">
-              <Loader2 className="w-9 h-9 animate-spin" aria-label="Loading video" />
+              <CandleLoader size={34} label="Loading video" />
             </div>
           )}
           <video
