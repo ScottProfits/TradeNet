@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Play, Pause } from "lucide-react";
+import { X, Play, Pause, Loader2 } from "lucide-react";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
 interface ExpandableVideoProps {
@@ -24,6 +24,12 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
   const [duration, setDuration] = useState(0);
   const [objectFit, setObjectFit] = useState<"cover" | "contain">("contain");
   const [showControls, setShowControls] = useState(false);
+  // True until the fullscreen video can actually play, and again while it
+  // stalls to buffer — shows a spinner instead of a plain black screen.
+  const [buffering, setBuffering] = useState(true);
+  useEffect(() => {
+    if (open) setBuffering(true);
+  }, [open]);
   const draggingRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const expandedVideoRef = useRef<HTMLVideoElement>(null);
@@ -128,11 +134,21 @@ export default function ExpandableVideo({ src, poster, className }: ExpandableVi
           >
             <X className="w-5 h-5" />
           </button>
+          {buffering && (
+            <div className="absolute inset-0 z-[5] flex items-center justify-center pointer-events-none text-white/80">
+              <Loader2 className="w-9 h-9 animate-spin" aria-label="Loading video" />
+            </div>
+          )}
           <video
             ref={expandedVideoRef}
             src={src}
+            poster={poster}
             autoPlay
             playsInline
+            onWaiting={() => setBuffering(true)}
+            onPlaying={() => setBuffering(false)}
+            onCanPlay={() => setBuffering(false)}
+            onError={() => setBuffering(false)}
             className={`absolute inset-0 w-full h-full object-${objectFit}`}
             onClick={() => setShowControls((s) => !s)}
             onPlay={() => setIsPlaying(true)}
