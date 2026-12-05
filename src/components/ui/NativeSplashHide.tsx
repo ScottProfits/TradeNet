@@ -115,7 +115,7 @@ export default function NativeSplashHide() {
       <div className="relative shrink-0" style={{ width: LOGO_SIZE, height: LOGO_SIZE }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/splash/logo.png"
+          src="/splash/logo-v2.png"
           alt=""
           draggable={false}
           className="absolute inset-0 w-full h-full"
