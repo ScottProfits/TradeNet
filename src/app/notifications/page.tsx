@@ -189,7 +189,13 @@ function NotificationsPageInner() {
                     return (
                       <div
                         key={n.id}
-                        className="flex items-start gap-3 px-4 py-4 hover:bg-white/5 transition-colors"
+                        // Tapping anywhere on the row opens the trade/post; the
+                        // avatar and @handle keep their own profile links.
+                        onClick={(e) => {
+                          if ((e.target as HTMLElement).closest("a, button")) return;
+                          router.push(tradeHref);
+                        }}
+                        className="flex items-start gap-3 px-4 py-4 hover:bg-white/5 transition-colors cursor-pointer"
                       >
                         {isAnnouncement ? (
                           <Link href={tradeHref} className="relative shrink-0 w-10 h-10 rounded-full bg-[var(--green)]/10 flex items-center justify-center">
