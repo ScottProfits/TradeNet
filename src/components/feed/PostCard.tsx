@@ -51,13 +51,8 @@ export default function PostCard({ post, onDelete, autoPlayVideo = false, repost
   const [openAs, setOpenAs] = useState<{ mode: "text" | "voice"; n: number } | null>(null);
   const toggleComments = (mode: "text" | "voice") => {
     if (showComments && openAs?.mode === mode) {
-      // Open but the box isn't focused (keyboard didn't come up) — focus it
-      // rather than closing the thread out from under the user.
-      const typing = document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA";
-      if (mode === "text" && !typing) {
-        focusCommentInput(post.id);
-        return;
-      }
+      // Second tap: back to how it was — thread closed, keyboard down.
+      (document.activeElement as HTMLElement | null)?.blur?.();
       setShowComments(false);
       setOpenAs(null);
       return;

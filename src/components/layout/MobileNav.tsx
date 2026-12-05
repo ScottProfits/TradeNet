@@ -83,6 +83,28 @@ export default function MobileNav() {
 
   const hiddenForExplore = isExploreActive && !exploreRevealed;
 
+  // Get out of the way while the keyboard is up — the floating pill otherwise
+  // sits on top of whatever box the user is typing in.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const isField = (el: Element | null) =>
+      !!el &&
+      (el.tagName === "TEXTAREA" ||
+        (el as HTMLElement).isContentEditable ||
+        (el.tagName === "INPUT" &&
+          !["checkbox", "radio", "button", "submit", "range", "file", "color"].includes((el as HTMLInputElement).type)));
+    const onIn = (e: FocusEvent) => { if (isField(e.target as Element)) setTyping(true); };
+    // Focus can hop straight to another field — only show the nav once nothing is focused.
+    const onOut = () => setTimeout(() => setTyping(isField(document.activeElement)), 0);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
+  const navHidden = hiddenForExplore || typing;
+
   useEffect(() => {
     if (!user?.id) return;
     fetch(`/api/profile/me`).then((r) => r.ok ? r.json() : null).then((d) => {
@@ -147,16 +169,16 @@ export default function MobileNav() {
           WebkitBackdropFilter: "blur(10px)",
           border: "1px solid rgba(255,255,255,0.08)",
           borderRadius: 999,
-          transform: hiddenForExplore
+          transform: navHidden
             ? "translateX(-50%) scale(0.6) translateY(20px)"
             : collapsed
             ? "translateX(-50%) scale(0.6)"
             : "translateX(-50%) scale(1)",
           transformOrigin: "bottom center",
-          opacity: hiddenForExplore ? 0 : collapsed ? 0.55 : 1,
-          pointerEvents: hiddenForExplore ? "none" : "auto",
+          opacity: navHidden ? 0 : collapsed ? 0.55 : 1,
+          pointerEvents: navHidden ? "none" : "auto",
           transition: "transform 300ms ease-out, opacity 300ms ease-out",
-          WebkitTransform: hiddenForExplore
+          WebkitTransform: navHidden
             ? "translateX(-50%) scale(0.6) translateY(20px)"
             : collapsed
             ? "translateX(-50%) scale(0.6)"
