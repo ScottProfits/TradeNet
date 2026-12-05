@@ -152,7 +152,6 @@ export default function CommentSection({ tradeId, postId, onCommentAdded, onComm
       const el = inputRef.current;
       if (el) {
         el.focus({ preventScroll: true });
-        el.scrollIntoView({ block: "center" });
         keepAboveKeyboard(el); // keyboard is still animating in — re-check once it's up
       }
       if (el || ++tries > 6) clearInterval(id);

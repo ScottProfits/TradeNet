@@ -41,27 +41,34 @@ function reveal(el: HTMLElement) {
   else if (rect.top < visibleTop) delta = rect.top - visibleTop;
   if (Math.abs(delta) < 1) return;
   const sp = scrollParent(el);
-  if (sp) sp.scrollBy({ top: delta, behavior: "smooth" });
-  else window.scrollBy({ top: delta, behavior: "smooth" });
+  // Instant, not smooth: this runs several times while the keyboard animates,
+  // and measuring mid-way through a smooth scroll made the corrections stack
+  // up and bounce the page up and down.
+  if (sp) sp.scrollBy({ top: delta, behavior: "auto" });
+  else window.scrollBy({ top: delta, behavior: "auto" });
 }
 
 /** Call right after focusing `el`. Re-checks as the keyboard opens. */
 export function keepAboveKeyboard(el: HTMLElement | null) {
   if (!el || typeof window === "undefined") return;
   const vv = window.visualViewport;
-  const run = () => reveal(el);
+  let frame = 0;
+  const run = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => reveal(el));
+  };
   vv?.addEventListener("resize", run);
   // Content loading in above the field (e.g. comments arriving) pushes it
   // back down — re-check whenever the page changes size.
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(run) : null;
   ro?.observe(document.body);
   // Fallbacks for when no resize fires (keyboard already up, desktop).
-  const timers = [120, 400, 750, 1200].map((ms) => setTimeout(run, ms));
+  const timers = [120, 400, 750, 1200, 1800].map((ms) => setTimeout(run, ms));
   setTimeout(() => {
     vv?.removeEventListener("resize", run);
     ro?.disconnect();
     timers.forEach(clearTimeout);
-  }, 2500);
+  }, 2600);
 }
 
 // iOS only raises the keyboard for a focus() made during the tap itself. The
