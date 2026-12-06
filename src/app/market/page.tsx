@@ -2,7 +2,7 @@
 import { Clock, AlertTriangle, Newspaper } from "lucide-react";
 import { useCachedFetch } from "@/lib/useCachedFetch";
 import CandleLoader from "@/components/ui/CandleLoader";
-import { NY_SESSION_LABEL, type NySession } from "@/lib/nySession";
+import { NY_SESSION_LABEL, nyCountdownText, type NySession } from "@/lib/nySession";
 
 interface CalendarEvent {
   date: string;
@@ -23,6 +23,7 @@ interface NewsItem {
 interface MarketStatus {
   isOpen: boolean;
   nySession?: NySession;
+  nyNext?: { session: NySession; minutes: number };
   isPremarket: boolean;
   isAfterHours: boolean;
   minutesUntilOpen: number;
@@ -113,15 +114,29 @@ export default function MarketPage() {
         ))}
       </div>
 
-      {marketStatus.openMarkets.length > 0 && (
+      {(marketStatus.openMarkets.length > 0 || marketStatus.nySession) && (
         <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold px-3 py-1.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            {marketStatus.openMarkets.join(" · ")} OPEN
-          </span>
+          {marketStatus.openMarkets.length > 0 ? (
+            <span className="flex items-center gap-1.5 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold px-3 py-1.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+              {marketStatus.openMarkets.join(" · ")} OPEN
+            </span>
+          ) : marketStatus.nySession && marketStatus.nySession !== "closed" ? (
+            <span className={`flex items-center gap-1.5 bg-white/5 border border-white/10 text-xs font-bold px-3 py-1.5 rounded-full ${NY_SESSION_LABEL[marketStatus.nySession].className}`}>
+              <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+              NY {NY_SESSION_LABEL[marketStatus.nySession].text.replace("● ", "")}
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5 bg-white/5 border border-white/10 text-gray-500 text-xs font-bold px-3 py-1.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-gray-600" />
+              ALL MARKETS CLOSED
+            </span>
+          )}
           <span className="text-xs text-gray-500 flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            {marketStatus.isOpen ? `NY closes in ${formatCountdown(marketStatus.minutesUntilClose)}` : `${marketStatus.nySession && marketStatus.nySession !== "closed" ? "NY regular session in" : "NY opens in"} ${formatCountdown(marketStatus.minutesUntilOpen)}`}
+            {marketStatus.nySession && marketStatus.nyNext
+              ? nyCountdownText(marketStatus.nySession, marketStatus.nyNext, formatCountdown)
+              : marketStatus.isOpen ? `NY closes in ${formatCountdown(marketStatus.minutesUntilClose)}` : `NY opens in ${formatCountdown(marketStatus.minutesUntilOpen)}`}
           </span>
         </div>
       )}

@@ -25,3 +25,38 @@ export const NY_SESSION_LABEL: Record<NySession, { text: string; className: stri
   overnight: { text: "● OVERNIGHT", className: "text-indigo-300" },
   closed: { text: "● CLOSED", className: "text-gray-600" },
 };
+
+export const NY_SESSION_NAME: Record<NySession, string> = {
+  regular: "Regular session",
+  premarket: "Pre-market",
+  afterhours: "After hours",
+  overnight: "Overnight",
+  closed: "Break",
+};
+
+// The session that comes next and how many minutes until it starts — e.g.
+// Sunday 6 PM → overnight in 180 min. Steps minute by minute (at most a few
+// thousand steps across a weekend), which keeps it obviously correct.
+export function nextNySession(day: number, minutes: number): { session: NySession; minutes: number } {
+  const now = nySessionAt(day, minutes);
+  let d = day, m = minutes;
+  for (let i = 1; i <= 4 * 24 * 60; i++) {
+    m++;
+    if (m === 24 * 60) { m = 0; d = (d + 1) % 7; }
+    const s = nySessionAt(d, m);
+    if (s !== now) return { session: s, minutes: i };
+  }
+  return { session: now, minutes: 0 };
+}
+
+// One line for the clock's status bar.
+export function nyCountdownText(
+  session: NySession,
+  next: { session: NySession; minutes: number },
+  fmt: (min: number) => string,
+): string {
+  if (session === "closed") return `${NY_SESSION_NAME[next.session]} opens in ${fmt(next.minutes)}`;
+  if (session === "regular") return `NY closes in ${fmt(next.minutes)}`;
+  if (next.session === "closed") return `${NY_SESSION_NAME[session]} · closes in ${fmt(next.minutes)}`;
+  return `${NY_SESSION_NAME[session]} · ${NY_SESSION_NAME[next.session]} in ${fmt(next.minutes)}`;
+}

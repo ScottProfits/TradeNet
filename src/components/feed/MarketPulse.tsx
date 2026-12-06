@@ -3,11 +3,12 @@ import { useEffect } from "react";
 import { Clock, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useCachedFetch } from "@/lib/useCachedFetch";
-import { NY_SESSION_LABEL, type NySession } from "@/lib/nySession";
+import { NY_SESSION_LABEL, nyCountdownText, type NySession } from "@/lib/nySession";
 
 interface MarketStatus {
   isOpen: boolean;
   nySession?: NySession;
+  nyNext?: { session: NySession; minutes: number };
   isPremarket: boolean;
   isAfterHours: boolean;
   minutesUntilOpen: number;
@@ -80,6 +81,11 @@ export default function MarketPulse() {
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
               {ms.openMarkets.join(" · ")} OPEN
             </span>
+          ) : ms.nySession && ms.nySession !== "closed" ? (
+            <span className={`flex items-center gap-1.5 bg-white/5 border border-white/10 text-xs font-bold px-2.5 py-1 rounded-full ${NY_SESSION_LABEL[ms.nySession].className}`}>
+              <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+              NY {NY_SESSION_LABEL[ms.nySession].text.replace("● ", "")}
+            </span>
           ) : (
             <span className="flex items-center gap-1.5 bg-white/5 border border-white/10 text-gray-500 text-xs font-bold px-2.5 py-1 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-gray-600" />
@@ -88,9 +94,9 @@ export default function MarketPulse() {
           )}
           <span className="text-xs text-gray-600 flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            {ms.isOpen
-              ? `NY closes in ${formatCountdown(ms.minutesUntilClose)}`
-              : `${ms.nySession && ms.nySession !== "closed" ? "NY regular session in" : "NY opens in"} ${formatCountdown(ms.minutesUntilOpen)}`}
+            {ms.nySession && ms.nyNext
+              ? nyCountdownText(ms.nySession, ms.nyNext, formatCountdown)
+              : ms.isOpen ? `NY closes in ${formatCountdown(ms.minutesUntilClose)}` : `NY opens in ${formatCountdown(ms.minutesUntilOpen)}`}
           </span>
         </div>
 

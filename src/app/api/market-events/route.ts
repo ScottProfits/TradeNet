@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { nySessionAt } from "@/lib/nySession";
+import { nySessionAt, nextNySession } from "@/lib/nySession";
 
 // ── Economic calendar (hardcoded known dates) ──────────────────────────────
 const CALENDAR: { date: string; label: string; type: "fomc" | "cpi" | "nfp" | "ppi" | "event"; impact: "high" | "medium"; detail?: string }[] = [
@@ -96,6 +96,7 @@ function getMarketStatus() {
   return {
     isOpen: isNYOpen,
     nySession,
+    nyNext: nextNySession(et.day, et.total),
     isPremarket,
     isAfterHours,
     minutesUntilOpen,
