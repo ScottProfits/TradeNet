@@ -61,10 +61,14 @@ export default function RoomsPage() {
 
       {/* Hero */}
       <div
-        className="rounded-3xl p-5 border border-[var(--border)] relative overflow-hidden"
+        className="tv-on rounded-3xl p-5 border border-[var(--border)] relative overflow-hidden"
         style={{ background: "radial-gradient(130% 120% at 0% 0%, rgba(0,200,150,0.16), transparent 55%)" }}
       >
-        <h1 className="text-2xl font-bold text-white">Channels</h1>
+        {/* TV channel-change intro: static + scanlines fade out, "CH" badge blinks */}
+        <div className="tv-static" aria-hidden />
+        <div className="tv-scanlines" aria-hidden />
+        <span className="tv-osd" aria-hidden>CH 01</span>
+        <h1 className="tv-glitch text-2xl font-bold text-white">Channels</h1>
         <p className="text-sm text-gray-400 mt-1 max-w-xs">
           Trading rooms with live chat, topics and daily recaps<span className="web-only"> — free or members-only</span>.
         </p>

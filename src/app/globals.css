@@ -164,3 +164,83 @@ html.native-app .web-only {
 @media (prefers-reduced-motion: reduce) {
   .candle-loader-candle { animation-duration: 2.4s; }
 }
+
+
+/* ── Channels hero: "TV channel change" intro ────────────────────────────
+   The card powers on like an old CRT (a bright line that opens up), with a
+   burst of static and scanlines, an RGB-split glitch on the title, and a
+   green "CH" on-screen badge that fades out. */
+.tv-on {
+  transform-origin: center;
+  animation: tv-on 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes tv-on {
+  0%   { transform: scale(0.02, 0.006); filter: brightness(6) saturate(0); }
+  28%  { transform: scale(1, 0.008);    filter: brightness(4) saturate(0); }
+  58%  { transform: scale(1, 1.04);     filter: brightness(1.7) contrast(1.2); }
+  74%  { transform: scale(1, 0.985);    filter: brightness(1.15); }
+  100% { transform: scale(1, 1);        filter: none; }
+}
+.tv-static {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: screen;
+  animation: tv-static-jitter 120ms steps(3) infinite, tv-static-fade 1000ms ease-out both;
+}
+@keyframes tv-static-jitter {
+  0%   { transform: translate(0, 0); }
+  33%  { transform: translate(-7%, 4%); }
+  66%  { transform: translate(5%, -6%); }
+  100% { transform: translate(-3%, 7%); }
+}
+@keyframes tv-static-fade {
+  0%, 35% { opacity: 0.55; }
+  100%    { opacity: 0; }
+}
+.tv-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 3px);
+  animation: tv-scan-fade 1400ms ease-out both;
+}
+@keyframes tv-scan-fade {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+.tv-glitch {
+  animation: tv-glitch 520ms steps(2) 420ms both;
+}
+@keyframes tv-glitch {
+  0%   { text-shadow: -3px 0 rgba(255, 0, 80, 0.85), 3px 0 rgba(0, 220, 255, 0.85); transform: translateX(2px); }
+  25%  { text-shadow: 2px 0 rgba(255, 0, 80, 0.85), -2px 0 rgba(0, 220, 255, 0.85); transform: translateX(-2px); }
+  50%  { text-shadow: -1px 0 rgba(255, 0, 80, 0.7), 1px 0 rgba(0, 220, 255, 0.7); transform: translateX(1px); }
+  100% { text-shadow: none; transform: none; }
+}
+.tv-osd {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  pointer-events: none;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #00c896;
+  text-shadow: 0 0 8px rgba(0, 200, 150, 0.8);
+  animation: tv-osd 1800ms ease-out 350ms both;
+}
+@keyframes tv-osd {
+  0%   { opacity: 0; }
+  8%   { opacity: 1; }
+  14%  { opacity: 0.3; }
+  20%  { opacity: 1; }
+  75%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-on, .tv-glitch { animation: none; }
+  .tv-static, .tv-scanlines, .tv-osd { display: none; }
+}
