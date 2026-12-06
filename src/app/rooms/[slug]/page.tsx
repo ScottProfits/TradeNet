@@ -631,7 +631,7 @@ function RoomPageInner() {
   return (
     <div className="max-w-4xl mx-auto flex flex-col h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-8px)] lg:h-[calc(100dvh-81px)] -mb-6">
       {/* Header — room info, or (mobile chat screen) the current topic */}
-      <div className="glass-card rounded-t-2xl pl-4 pr-14 md:pr-4 py-3 flex items-center gap-3 flex-shrink-0">
+      <div className="ch-shell ch-scan rounded-t-2xl pl-4 pr-14 md:pr-4 py-3 flex items-center gap-3 flex-shrink-0">
         {mobileChat ? (
           <>
             <button onClick={backToTopics} className="md:hidden text-gray-400 hover:text-white -ml-1">
@@ -645,13 +645,15 @@ function RoomPageInner() {
         ) : (
           <>
             <BackButton fallbackHref="/rooms" iconOnly className="text-gray-500 hover:text-white transition-colors" />
-            <ChannelAvatar src={room.avatar_url} name={room.name} className="w-9 h-9 rounded-lg text-sm" />
+            <div className="ch-screen !p-[2px] !rounded-[10px] shrink-0">
+              <ChannelAvatar src={room.avatar_url} name={room.name} className="w-9 h-9 rounded-lg text-sm" />
+            </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-semibold text-white truncate">{room.name}</span>
                 {paid && <Lock className="w-3.5 h-3.5 text-[var(--green)]" />}
               </div>
-              <p className="text-xs text-gray-500 flex items-center gap-1">
+              <p className="ch-mono text-[11px] text-gray-500 flex items-center gap-1">
                 <Users className="w-3 h-3" /> {room.member_count}
                 {room.visibility === "unlisted" && <> · Unlisted</>}
                 {room.owner && <> · <Link href={`/profile/${room.owner.handle}`} className="hover:text-white transition-colors">@{room.owner.handle}</Link></>}
@@ -686,7 +688,7 @@ function RoomPageInner() {
       </div>
 
       {!canParticipate ? (
-        <div className="flex-1 glass-card border-t-0 rounded-b-2xl flex flex-col items-center justify-center text-center p-8 gap-3">
+        <div className="flex-1 ch-shell border-t-0 rounded-b-2xl flex flex-col items-center justify-center text-center p-8 gap-3">
           <Lock className="w-8 h-8 text-gray-600" />
           <p className="text-gray-300 text-sm max-w-sm">{room.description || `Join to see the conversation in ${room.name}.`}</p>
           {pendingApproval ? (
@@ -714,21 +716,24 @@ function RoomPageInner() {
           )}
         </div>
       ) : (
-        <div className="flex-1 flex min-h-0 glass-card border-t-0 rounded-b-2xl overflow-hidden">
+        <div className="flex-1 flex min-h-0 ch-shell border-t-0 rounded-b-2xl overflow-hidden">
           {/* Topic list — full screen on mobile, sidebar on desktop */}
           <div
-            className={`${showChat ? "hidden" : "flex"} md:flex flex-col w-full md:w-56 flex-shrink-0 md:border-r border-[var(--border)] overflow-y-auto`}
+            className={`${showChat ? "hidden" : "flex"} md:flex flex-col w-full md:w-56 flex-shrink-0 md:border-r border-white/[0.06] overflow-y-auto`}
           >
             {/* Hero (mobile) */}
             <div
-              className="md:hidden px-4 pt-4 pb-3 border-b border-[var(--border)]"
-              style={{ background: "radial-gradient(120% 80% at 0% 0%, rgba(0,200,150,0.10), transparent 60%)" }}
+              className="ch-scan md:hidden px-4 pt-4 pb-3 border-b border-white/[0.06]"
+              style={{ background: "radial-gradient(120% 80% at 0% 0%, rgba(0,200,150,0.12), transparent 60%)" }}
             >
               <div className="flex items-center gap-3">
-                <ChannelAvatar src={room.avatar_url} name={room.name} className="w-12 h-12 rounded-2xl text-base" />
+                <div className="ch-screen shrink-0">
+                  <ChannelAvatar src={room.avatar_url} name={room.name} className="w-14 h-14 rounded-[13px] text-base" />
+                </div>
                 <div className="min-w-0">
+                  <p className="ch-mono ch-number text-[10px] font-bold tracking-[0.18em] mb-0.5">● NOW SHOWING</p>
                   <p className="text-base font-bold text-white truncate">{room.name}</p>
-                  <p className="text-xs text-gray-400 flex items-center gap-1.5">
+                  <p className="ch-mono text-[11px] text-gray-400 flex items-center gap-1.5">
                     <Users className="w-3 h-3" /> {room.member_count} member{room.member_count === 1 ? "" : "s"}
                     {room.visibility === "unlisted" && (
                       <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--green)] border border-[var(--green)]/30 rounded px-1 py-px">
@@ -753,8 +758,10 @@ function RoomPageInner() {
             )}
 
             <div className="p-2 md:p-2 space-y-1">
-              <p className="hidden md:block px-2 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-gray-600">Topics</p>
-              {channels.map((c) => {
+              <p className="ch-mono px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--green)] shadow-[0_0_6px_var(--green)]" /> Program guide
+              </p>
+              {channels.map((c, i) => {
                 const active = activeChannel === c.id;
                 const tapped = tappedTopic === c.id;
                 return (
@@ -769,7 +776,8 @@ function RoomPageInner() {
                         setTappedTopic(null);
                       }, 120);
                     }}
-                    className={`group/topic w-full flex items-center gap-2.5 px-2.5 py-2.5 md:py-2 rounded-xl text-sm transition-all outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] ${
+                    style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}
+                    className={`ch-row group/topic w-full flex items-center gap-2.5 px-2.5 py-2.5 md:py-2 rounded-xl text-sm transition-all outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] ${
                       tapped
                         ? "bg-white/[0.06] text-white"
                         : active
@@ -777,21 +785,22 @@ function RoomPageInner() {
                         : "text-gray-300 [@media(hover:hover)]:hover:text-white [@media(hover:hover)]:hover:bg-white/[0.04]"
                     }`}
                   >
+                    <span className="ch-mono ch-number w-5 text-[10px] font-bold text-left shrink-0 opacity-80">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     <span
-                      className={`flex items-center justify-center w-7 h-7 rounded-lg shrink-0 transition-colors ${
-                        c.mods_only_posts
-                          ? "bg-[var(--green)]/15 text-[var(--green)]"
-                          : active
-                          ? "bg-white/[0.06] text-gray-400 md:bg-[var(--green)]/20 md:text-[var(--green)]"
-                          : "bg-white/[0.06] text-gray-400 [@media(hover:hover)]:group-hover/topic:text-white"
-                      }`}
+                      className={`ch-tile flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-colors ${
+                        c.mods_only_posts || active || liveChannels.has(c.id)
+                          ? "ch-tile-on"
+                          : "text-gray-400 [@media(hover:hover)]:group-hover/topic:text-white"
+                      } ${active && !c.mods_only_posts && !liveChannels.has(c.id) ? "max-md:!text-gray-400 max-md:!shadow-none max-md:!border-white/[0.07]" : ""}`}
                     >
                       {c.mods_only_posts ? <Megaphone className="w-3.5 h-3.5" /> : <Hash className="w-3.5 h-3.5" />}
                     </span>
                     <span className="truncate flex-1 text-left font-medium">{c.name}</span>
                     {liveChannels.has(c.id) && (
-                      <span className="flex items-center gap-1 text-[10px] font-bold text-red-500 shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /> LIVE
+                      <span className="ch-mono ch-onair flex items-center gap-1 rounded px-1.5 py-px text-[9px] font-bold tracking-[0.12em] shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-white" /> ON AIR
                       </span>
                     )}
                     <ChevronLeft className="w-4 h-4 rotate-180 text-gray-600 md:hidden" />
@@ -801,9 +810,10 @@ function RoomPageInner() {
               {isMod && (
                 <button
                   onClick={addChannel}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2.5 md:py-2 rounded-xl text-sm text-gray-500 hover:text-white border border-dashed border-[var(--border)] hover:border-[var(--green)]/40 transition-colors"
+                  className="ch-mono w-full flex items-center gap-2.5 px-2.5 py-2.5 md:py-2 rounded-xl text-[13px] text-gray-500 hover:text-white border border-dashed border-white/[0.12] hover:border-[var(--green)]/40 transition-colors"
                 >
-                  <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-white/[0.04] shrink-0">
+                  <span className="w-5 shrink-0" />
+                  <span className="ch-tile flex items-center justify-center w-8 h-8 rounded-lg shrink-0">
                     <Plus className="w-3.5 h-3.5" />
                   </span>
                   Add topic
