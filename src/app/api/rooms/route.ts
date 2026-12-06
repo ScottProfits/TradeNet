@@ -16,10 +16,10 @@ async function ensureProfile(userId: string) {
 // GET /api/rooms            — discover public rooms
 // GET /api/rooms?mine=1     — rooms the caller is an active member of
 export async function GET(req: NextRequest) {
-  const { userId } = await auth();
   const mine = req.nextUrl.searchParams.get("mine");
 
   if (mine) {
+    const { userId } = await auth();
     if (!userId) return Response.json([]);
     const { data: memberships } = await supabaseAdmin
       .from("room_members")
@@ -45,7 +45,10 @@ export async function GET(req: NextRequest) {
     .order("member_count", { ascending: false })
     .limit(50);
 
-  if (!rooms?.length) return Response.json([]);
+  // The public list is the same for everyone, so let Vercel's edge serve it
+  // from cache (fresh for 30s, then refreshed in the background).
+  const cacheHeaders = { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=300" };
+  if (!rooms?.length) return Response.json([], { headers: cacheHeaders });
 
   const ownerIds = [...new Set(rooms.map((r) => r.owner_id))];
   const { data: owners } = await supabaseAdmin
@@ -54,7 +57,7 @@ export async function GET(req: NextRequest) {
     .in("id", ownerIds);
   const ownerMap = Object.fromEntries((owners ?? []).map((o) => [o.id, o]));
 
-  return Response.json(rooms.map((r) => ({ ...r, owner: ownerMap[r.owner_id] ?? null })));
+  return Response.json(rooms.map((r) => ({ ...r, owner: ownerMap[r.owner_id] ?? null })), { headers: cacheHeaders });
 }
 
 // POST /api/rooms — create a room (owner becomes an active member + a

@@ -18,6 +18,7 @@ import { useNavVisibility } from "@/contexts/NavVisibilityContext";
 import { realTradeToCardProps, RealTrade, RealPost } from "@/lib/tradeCardProps";
 import type { Reposter } from "@/components/feed/Repost";
 import CandleLoader from "@/components/ui/CandleLoader";
+import { prefetchCache } from "@/lib/useCachedFetch";
 
 type RepostMeta = { repostedBy?: Reposter; repostId?: string; sortAt?: string };
 type FeedItem = (({ type: "trade" } & RealTrade) | ({ type: "post" } & RealPost)) & RepostMeta;
@@ -99,6 +100,19 @@ function FeedPageInner() {
   const demoMode = searchParams.get("demo") === "1";
   useEffect(() => { if (!demoMode) feedCache.items = feedItems; }, [feedItems, demoMode]);
   useEffect(() => { if (!demoMode) feedCache.following = followingItems; }, [followingItems, demoMode]);
+
+  // Warm the Explore tab while the user reads the feed, so its sections
+  // (Popular Channels especially) are already there when they switch.
+  // Delayed a moment so it doesn't compete with the feed's own requests.
+  useEffect(() => {
+    if (demoMode) return;
+    const t = setTimeout(() => {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      prefetchCache("explore:main", `/api/explore?tz=${encodeURIComponent(tz)}`);
+      prefetchCache("rooms:discover", "/api/rooms");
+    }, 800);
+    return () => clearTimeout(t);
+  }, [demoMode]);
 
   useEffect(() => {
     fetch("/api/repost?mine=1")

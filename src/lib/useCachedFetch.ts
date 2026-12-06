@@ -15,6 +15,22 @@ export function peekCache<T>(key: string): T | undefined {
   return mem.get(key) as T | undefined;
 }
 
+// Requests started ahead of time (prefetchCache). A screen that mounts while
+// one is still running waits for it instead of starting a second request.
+const inflight = new Map<string, Promise<void>>();
+
+// Warm a screen's data before the user opens it (e.g. Explore's channels
+// while they're still on the Feed tab). Skips keys already cached or loading.
+export function prefetchCache(key: string, url: string) {
+  if (mem.has(key) || inflight.has(key)) return;
+  const p = fetch(url)
+    .then((r) => (r.ok ? r.json() : undefined))
+    .then((json) => { if (json !== undefined) mem.set(key, json); })
+    .catch(() => {})
+    .finally(() => inflight.delete(key));
+  inflight.set(key, p);
+}
+
 export function useCachedFetch<T>(key: string, url: string | null) {
   const [data, setData] = useState<T | undefined>(() => mem.get(key) as T | undefined);
   const [loading, setLoading] = useState(() => !mem.has(key) && !!url);
@@ -23,6 +39,15 @@ export function useCachedFetch<T>(key: string, url: string | null) {
     if (!url) {
       setLoading(false);
       return;
+    }
+    const pending = inflight.get(key);
+    if (pending) {
+      await pending;
+      if (mem.has(key)) {
+        setData(mem.get(key) as T);
+        setLoading(false);
+        return;
+      }
     }
     try {
       const res = await fetch(url);

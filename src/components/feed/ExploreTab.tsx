@@ -70,7 +70,7 @@ export default function ExploreTab() {
     "explore:main",
     isDemo ? null : `/api/explore?tz=${encodeURIComponent(tz)}`
   );
-  const { data: roomsData } = useCachedFetch<PopularChannel[]>("explore:rooms", isDemo ? null : "/api/rooms");
+  const { data: roomsData } = useCachedFetch<PopularChannel[]>("rooms:discover", isDemo ? null : "/api/rooms");
   const data = isDemo ? demoExplore : fetched ?? null;
   const loading = isDemo ? false : fetchLoading;
   const channels = (roomsData ?? []).slice(0, 6);
