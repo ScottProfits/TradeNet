@@ -3,9 +3,11 @@ import { useEffect } from "react";
 import { Clock, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useCachedFetch } from "@/lib/useCachedFetch";
+import { NY_SESSION_LABEL, type NySession } from "@/lib/nySession";
 
 interface MarketStatus {
   isOpen: boolean;
+  nySession?: NySession;
   isPremarket: boolean;
   isAfterHours: boolean;
   minutesUntilOpen: number;
@@ -53,9 +55,9 @@ export default function MarketPulse() {
       {/* Market clocks */}
       <div className="grid grid-cols-3 divide-x divide-white/[0.06]">
         {[
-          { name: "Tokyo", time: ms.tokyoTime, open: ms.isTokyoOpen, flag: "🇯🇵" },
+          { name: "Tokyo", time: ms.tokyoTime, open: ms.isTokyoOpen, flag: "🇯🇵", session: undefined as NySession | undefined },
           { name: "London", time: ms.lonTime, open: ms.isLondonOpen, flag: "🇬🇧" },
-          { name: "New York", time: ms.nyTime, open: ms.isOpen, flag: "🇺🇸" },
+          { name: "New York", time: ms.nyTime, open: ms.isOpen, flag: "🇺🇸", session: ms.nySession },
         ].map((m) => (
           <div key={m.name} className="flex flex-col items-center py-3 px-2">
             <div className="flex items-center gap-1.5 mb-0.5">
@@ -63,8 +65,8 @@ export default function MarketPulse() {
               <span className="text-xs font-semibold text-gray-400">{m.name}</span>
             </div>
             <span className="text-xs font-mono text-gray-300">{m.time}</span>
-            <span className={`text-[10px] font-bold mt-0.5 ${m.open ? "text-green-400" : "text-gray-600"}`}>
-              {m.open ? "● OPEN" : "● CLOSED"}
+            <span className={`text-[10px] font-bold mt-0.5 ${m.session ? NY_SESSION_LABEL[m.session].className : m.open ? "text-green-400" : "text-gray-600"}`}>
+              {m.session ? NY_SESSION_LABEL[m.session].text : m.open ? "● OPEN" : "● CLOSED"}
             </span>
           </div>
         ))}
@@ -88,7 +90,7 @@ export default function MarketPulse() {
             <Clock className="w-3 h-3" />
             {ms.isOpen
               ? `NY closes in ${formatCountdown(ms.minutesUntilClose)}`
-              : `NY opens in ${formatCountdown(ms.minutesUntilOpen)}`}
+              : `${ms.nySession && ms.nySession !== "closed" ? "NY regular session in" : "NY opens in"} ${formatCountdown(ms.minutesUntilOpen)}`}
           </span>
         </div>
 

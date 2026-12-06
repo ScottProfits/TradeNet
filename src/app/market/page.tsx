@@ -2,6 +2,7 @@
 import { Clock, AlertTriangle, Newspaper } from "lucide-react";
 import { useCachedFetch } from "@/lib/useCachedFetch";
 import CandleLoader from "@/components/ui/CandleLoader";
+import { NY_SESSION_LABEL, type NySession } from "@/lib/nySession";
 
 interface CalendarEvent {
   date: string;
@@ -21,6 +22,7 @@ interface NewsItem {
 
 interface MarketStatus {
   isOpen: boolean;
+  nySession?: NySession;
   isPremarket: boolean;
   isAfterHours: boolean;
   minutesUntilOpen: number;
@@ -94,9 +96,9 @@ export default function MarketPage() {
       {/* Market clocks */}
       <div className="grid grid-cols-3 gap-3">
         {[
-          { name: "Tokyo", time: marketStatus.tokyoTime, open: marketStatus.isTokyoOpen, flag: "🇯🇵" },
+          { name: "Tokyo", time: marketStatus.tokyoTime, open: marketStatus.isTokyoOpen, flag: "🇯🇵", session: undefined as NySession | undefined },
           { name: "London", time: marketStatus.lonTime, open: marketStatus.isLondonOpen, flag: "🇬🇧" },
-          { name: "New York", time: marketStatus.nyTime, open: marketStatus.isOpen, flag: "🇺🇸" },
+          { name: "New York", time: marketStatus.nyTime, open: marketStatus.isOpen, flag: "🇺🇸", session: marketStatus.nySession },
         ].map((m) => (
           <div key={m.name} className={`feed-card border rounded-xl p-4 text-center ${m.open ? "border-green-500/30" : "border-[var(--border)]"}`}>
             <div className="flex items-center justify-center gap-2 mb-1">
@@ -104,8 +106,8 @@ export default function MarketPage() {
               <span className="text-sm font-semibold text-gray-300">{m.name}</span>
             </div>
             <p className="text-base font-mono text-white">{m.time}</p>
-            <span className={`text-xs font-bold ${m.open ? "text-green-400" : "text-gray-600"}`}>
-              {m.open ? "● OPEN" : "● CLOSED"}
+            <span className={`text-xs font-bold ${m.session ? NY_SESSION_LABEL[m.session].className : m.open ? "text-green-400" : "text-gray-600"}`}>
+              {m.session ? NY_SESSION_LABEL[m.session].text : m.open ? "● OPEN" : "● CLOSED"}
             </span>
           </div>
         ))}
@@ -119,7 +121,7 @@ export default function MarketPage() {
           </span>
           <span className="text-xs text-gray-500 flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            {marketStatus.isOpen ? `NY closes in ${formatCountdown(marketStatus.minutesUntilClose)}` : `NY opens in ${formatCountdown(marketStatus.minutesUntilOpen)}`}
+            {marketStatus.isOpen ? `NY closes in ${formatCountdown(marketStatus.minutesUntilClose)}` : `${marketStatus.nySession && marketStatus.nySession !== "closed" ? "NY regular session in" : "NY opens in"} ${formatCountdown(marketStatus.minutesUntilOpen)}`}
           </span>
         </div>
       )}

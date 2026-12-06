@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { nySessionAt } from "@/lib/nySession";
 
 // ── Economic calendar (hardcoded known dates) ──────────────────────────────
 const CALENDAR: { date: string; label: string; type: "fomc" | "cpi" | "nfp" | "ppi" | "event"; impact: "high" | "medium"; detail?: string }[] = [
@@ -44,14 +45,15 @@ function getMinutesInTZ(tz: string) {
 function getMarketStatus() {
   const now = new Date();
 
-  // New York (NYSE/NASDAQ): Mon-Fri 9:30–16:00 ET, pre-market 4:00–9:30
+  // New York: regular 9:30–16:00 ET plus extended sessions — see nySession.ts.
   const et = getMinutesInTZ("America/New_York");
   const nyOpen = 9 * 60 + 30;
   const nyClose = 16 * 60;
   const nyWeekday = et.day >= 1 && et.day <= 5;
-  const isNYOpen = nyWeekday && et.total >= nyOpen && et.total < nyClose;
-  const isPremarket = nyWeekday && et.total >= 4 * 60 && et.total < nyOpen;
-  const isAfterHours = nyWeekday && et.total >= nyClose && et.total < 20 * 60;
+  const nySession = nySessionAt(et.day, et.total);
+  const isNYOpen = nySession === "regular";
+  const isPremarket = nySession === "premarket";
+  const isAfterHours = nySession === "afterhours";
 
   // London (LSE): Mon-Fri 8:00–16:30 GMT
   const gmt = getMinutesInTZ("Europe/London");
@@ -93,6 +95,7 @@ function getMarketStatus() {
 
   return {
     isOpen: isNYOpen,
+    nySession,
     isPremarket,
     isAfterHours,
     minutesUntilOpen,
