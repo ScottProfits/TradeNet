@@ -14,6 +14,7 @@ interface Notification {
   created_at: string;
   trade_id: string | null;
   post_id: string | null;
+  comment_id?: string | null;
   room?: { name: string | null; slug: string | null } | null;
   actor: {
     handle: string;
@@ -96,7 +97,12 @@ export default function NotificationBell() {
     if (n.room?.slug && (n.type === "channel_join" || n.type === "channel_join_request" || n.type === "channel_live")) {
       return `/rooms/${n.room.slug}${n.type === "channel_join_request" ? "/manage" : ""}`;
     }
-    if (n.type === "explore" || n.post_id) return "/feed";
+    // Same destinations as the Notifications page: open the trade/post that
+    // was liked/commented on, not the person who did it.
+    if (n.type === "explore") return "/feed";
+    if (n.type === "message_like") return `/messages/${n.actor?.handle}`;
+    if (n.trade_id) return `/trade/${n.trade_id}${n.comment_id ? `#comment-${n.comment_id}` : ""}`;
+    if (n.post_id) return `/post/${n.post_id}`;
     return `/profile/${n.actor?.handle}`;
   }
 
