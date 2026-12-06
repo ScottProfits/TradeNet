@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import { useCachedFetch, peekCache } from "@/lib/useCachedFetch";
+import { useCachedFetch, peekCache, primeCache } from "@/lib/useCachedFetch";
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { CheckCircle, Camera, ShieldCheck, Zap, Trash2, ChevronDown, DollarSign, ChevronRight } from "lucide-react";
@@ -91,12 +91,13 @@ export default function SettingsPage() {
     "settings:me",
     userId ? "/api/profile/me" : null
   );
-  const populatedRef = useRef(!!cachedMe);
+  // The form starts from the cached profile so it shows instantly, but that
+  // copy can be stale (e.g. a bio saved on another device or before a
+  // reload). Fresh data from the server replaces it — unless the user has
+  // already started typing, so a background refresh never wipes their edits.
+  const touchedRef = useRef(false);
   useEffect(() => {
-    // Populate the form once, from the first payload we get. Background
-    // refreshes must not clobber whatever the user is currently editing.
-    if (!me || populatedRef.current) return;
-    populatedRef.current = true;
+    if (!me || touchedRef.current) return;
     setHandle(me.handle ?? "");
     setFullName(me.full_name ?? "");
     setBio(me.bio ?? "");
@@ -220,6 +221,15 @@ export default function SettingsPage() {
     });
 
     if (res.ok) {
+      // Keep the cached copy in step, so reopening Edit Profile shows what
+      // was just saved rather than the old values.
+      primeCache("settings:me", {
+        ...(peekCache<Record<string, string | null>>("settings:me") ?? {}),
+        handle, full_name: fullName, bio, brokerage, trading_style: tradingStyle,
+        instagram, tiktok, discord, youtube, website, twitter,
+        product_link_url: productLinkUrl, product_link_label: productLinkLabel,
+      });
+      touchedRef.current = false;
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } else {
@@ -278,7 +288,7 @@ export default function SettingsPage() {
           />
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} onInput={() => { touchedRef.current = true; }} className="space-y-4">
           <div>
             <label className="text-sm text-gray-400 mb-1 block">Handle</label>
             <div className="flex items-center field-input rounded-lg overflow-hidden focus-within:border-[var(--green)]">

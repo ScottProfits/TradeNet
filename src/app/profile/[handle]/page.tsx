@@ -1156,13 +1156,24 @@ function ProfilePageInner() {
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm"
           onClick={() => setAvatarOpen(false)}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={profile.avatar_url}
-            alt={profile.handle}
-            className="w-[90vw] h-[90vw] max-w-lg max-h-[80vh] rounded-full object-cover shadow-2xl"
+          {/* The small copy is already cached from the header, so it shows
+              instantly; a sharper resized copy fades in over it. The
+              full-size original (up to several MB) is never downloaded. */}
+          <div
+            className="relative w-[90vw] h-[90vw] max-w-lg max-h-[80vh] rounded-full overflow-hidden shadow-2xl bg-white/[0.06]"
             onClick={(e) => e.stopPropagation()}
-          />
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={avatarSrc(profile.avatar_url)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={avatarSrc(profile.avatar_url, 828)}
+              alt={profile.handle}
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200"
+              onLoad={(e) => { e.currentTarget.style.opacity = "1"; }}
+            />
+          </div>
         </div>
       )}
     </div>
