@@ -27,17 +27,19 @@ export async function GET(_req: Request, { params }: { params: Promise<{ handle:
   const followers = (followersRaw?.map((f) => f.profiles) ?? []) as unknown as FollowUser[];
   const following = (followingRaw?.map((f) => f.profiles) ?? []) as unknown as FollowUser[];
 
+  // status: do I follow them?  followsMe: do they follow me? (for "Follow Back")
   const status: Record<string, boolean> = {};
+  const followsMe: Record<string, boolean> = {};
   const ids = [...new Set([...followers, ...following].filter(Boolean).map((u) => u.id))];
   if (userId && ids.length) {
-    const { data } = await supabase
-      .from("follows")
-      .select("following_id")
-      .eq("follower_id", userId)
-      .in("following_id", ids);
-    for (const id of ids) status[id] = false;
-    for (const row of data ?? []) status[row.following_id] = true;
+    const [{ data: mine }, { data: theirs }] = await Promise.all([
+      supabase.from("follows").select("following_id").eq("follower_id", userId).in("following_id", ids),
+      supabase.from("follows").select("follower_id").eq("following_id", userId).in("follower_id", ids),
+    ]);
+    for (const id of ids) { status[id] = false; followsMe[id] = false; }
+    for (const row of mine ?? []) status[row.following_id] = true;
+    for (const row of theirs ?? []) followsMe[row.follower_id] = true;
   }
 
-  return Response.json({ followers, following, status });
+  return Response.json({ followers, following, status, followsMe });
 }

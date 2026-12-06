@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { avatarSrc } from "@/lib/avatarSrc";
 import { useCachedFetch } from "@/lib/useCachedFetch";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -47,7 +48,7 @@ interface ExploreData {
 function Avatar({ url, handle, size = 10 }: { url: string; handle: string; size?: number }) {
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={handle} className={`w-${size} h-${size} rounded-full object-cover shrink-0`} />
+    <img src={avatarSrc(url)} alt={handle} decoding="async" className={`w-${size} h-${size} rounded-full object-cover shrink-0 bg-white/[0.06]`} />
   ) : (
     <div className={`w-${size} h-${size} rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-sm shrink-0`}>
       {handle.slice(0, 2).toUpperCase()}

@@ -132,7 +132,12 @@ interface LikedItem {
   profiles?: { handle: string; avatar_url: string; verified: boolean };
 }
 
-type FollowLists = { followers: FollowUser[]; following: FollowUser[]; status: Record<string, boolean> };
+type FollowLists = {
+  followers: FollowUser[];
+  following: FollowUser[];
+  status: Record<string, boolean>; // do I follow them
+  followsMe: Record<string, boolean>; // do they follow me
+};
 const followListCache = new Map<string, FollowLists>();
 const followListInflight = new Map<string, Promise<FollowLists | null>>();
 function loadFollowLists(handle: string, fresh = false): Promise<FollowLists | null> {
@@ -142,7 +147,7 @@ function loadFollowLists(handle: string, fresh = false): Promise<FollowLists | n
   const p = fetch(`/api/profile/${handle}/followers`)
     .then((r) => (r.ok ? r.json() : null))
     .then((d: FollowLists | null) => {
-      if (d) followListCache.set(handle, { followers: d.followers ?? [], following: d.following ?? [], status: d.status ?? {} });
+      if (d) followListCache.set(handle, { followers: d.followers ?? [], following: d.following ?? [], status: d.status ?? {}, followsMe: d.followsMe ?? {} });
       return followListCache.get(handle) ?? null;
     })
     .catch(() => null)
@@ -194,6 +199,7 @@ function ProfilePageInner() {
   const [modalUsers, setModalUsers] = useState<FollowUser[]>([]);
   const [modalLoading, setModalLoading] = useState(false);
   const [modalFollowStatus, setModalFollowStatus] = useState<Record<string, boolean>>({});
+  const [modalFollowsMe, setModalFollowsMe] = useState<Record<string, boolean>>({});
   const [modalFollowLoading, setModalFollowLoading] = useState<Record<string, boolean>>({});
   const [likedItems, setLikedItems] = useState<LikedItem[]>(isDemo ? (demoLikedItems as unknown as LikedItem[]) : []);
   const [pinnedTradeId, setPinnedTradeId] = useState<string | null>(isDemo ? demoProfileData.profile.pinned_trade_id : null);
@@ -432,6 +438,7 @@ function ProfilePageInner() {
     const cachedLists = followListCache.get(handle);
     setModalUsers(cachedLists ? (type === "followers" ? cachedLists.followers : cachedLists.following) : []);
     setModalFollowStatus(cachedLists?.status ?? {});
+    setModalFollowsMe(cachedLists?.followsMe ?? {});
     if (isDemo) {
       setModalUsers([
         { id: "demo-twolfgang", handle: "twolfgang", avatar_url: "", verified: true },
@@ -447,6 +454,7 @@ function ProfilePageInner() {
     if (d) {
       setModalUsers(type === "followers" ? d.followers : d.following);
       setModalFollowStatus(d.status);
+      setModalFollowsMe(d.followsMe);
     }
     setModalLoading(false);
   }
@@ -1120,8 +1128,8 @@ function ProfilePageInner() {
                       >
                         {isFollowingUser
                           ? "Following ✓"
-                          : // Only on your own Followers list do these people follow you.
-                            modal === "followers" && data?.isOwner
+                          : // They follow you and you don't follow them back.
+                            modalFollowsMe[u.id]
                             ? "Follow Back"
                             : "Follow"}
                       </button>

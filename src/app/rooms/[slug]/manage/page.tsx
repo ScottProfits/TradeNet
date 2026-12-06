@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
+import { shrinkSquareImage } from "@/lib/shrinkImage";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronUp, ChevronDown, Camera } from "lucide-react";
@@ -72,9 +73,15 @@ export default function ManageRoomPage() {
   async function uploadAvatar(file: File) {
     if (!room || !userId) return;
     setUploadingAvatar(true);
-    const ext = file.name.split(".").pop() || "jpg";
+    // Shrink before upload — full-size phone photos made channel pictures
+    // load seconds after everything else.
+    const small = await shrinkSquareImage(file);
+    const isJpeg = small !== file;
+    const ext = isJpeg ? "jpg" : file.name.split(".").pop() || "jpg";
     const path = `${userId}/room-${room.id}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("trade-images").upload(path, file, { contentType: file.type, upsert: true });
+    const { error } = await supabase.storage
+      .from("trade-images")
+      .upload(path, small, { contentType: isJpeg ? "image/jpeg" : file.type, upsert: true });
     if (!error) {
       const url = supabase.storage.from("trade-images").getPublicUrl(path).data.publicUrl;
       const res = await fetch(`/api/rooms/${room.id}`, {
