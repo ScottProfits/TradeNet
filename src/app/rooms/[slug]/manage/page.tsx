@@ -259,14 +259,14 @@ export default function ManageRoomPage() {
       <h1 className="text-2xl font-bold text-white">Manage {room.name}</h1>
 
       {!isOwner && (
-        <p className="text-xs text-gray-500 glass-card rounded-2xl p-4">
+        <p className="text-xs text-gray-500 feed-card rounded-2xl p-4">
           You&apos;re a moderator here. You can review members, approve requests, and remove or delete messages —
           channel settings are owner-only.
         </p>
       )}
 
       {isOwner && (
-      <section className="glass-card rounded-2xl p-5 space-y-3">
+      <section className="feed-card rounded-2xl p-5 space-y-3">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Details</h2>
 
         <div className="flex items-center gap-4">
@@ -289,7 +289,7 @@ export default function ManageRoomPage() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={60}
-          className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[var(--green)]"
+          className="w-full field-input rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[var(--green)]"
         />
         <textarea
           value={description}
@@ -297,7 +297,7 @@ export default function ManageRoomPage() {
           rows={3}
           maxLength={280}
           placeholder="Description"
-          className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[var(--green)] resize-none"
+          className="w-full field-input rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[var(--green)] resize-none"
         />
         <button onClick={saveMeta} className="text-sm font-semibold px-3 py-1.5 rounded-lg bg-[var(--green)] text-black">
           {saved ? "Saved" : "Save"}
@@ -306,7 +306,7 @@ export default function ManageRoomPage() {
       )}
 
       {isOwner && (
-      <section className="glass-card rounded-2xl p-5 space-y-3">
+      <section className="feed-card rounded-2xl p-5 space-y-3">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Visibility</h2>
         <div className="flex gap-2">
           {(["public", "unlisted"] as const).map((v) => (
@@ -316,7 +316,7 @@ export default function ManageRoomPage() {
               className={`flex-1 text-sm py-2 rounded-lg border capitalize transition-colors ${
                 visibility === v
                   ? "border-[var(--green)] text-white bg-[var(--green)]/10"
-                  : "border-[var(--border)] text-gray-400 hover:text-white"
+                  : "raised-pill text-gray-300 hover:text-white"
               }`}
             >
               {v}
@@ -351,7 +351,7 @@ export default function ManageRoomPage() {
       </section>
       )}
 
-      <section className="glass-card rounded-2xl p-5 space-y-2">
+      <section className="feed-card rounded-2xl p-5 space-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Invite link</h2>
         <p className="text-xs text-gray-500">Anyone with this link can open the channel and join.</p>
         <div className="flex items-center gap-2">
@@ -359,7 +359,7 @@ export default function ManageRoomPage() {
             readOnly
             value={typeof window !== "undefined" ? `${window.location.origin}/rooms/${slug}` : `/rooms/${slug}`}
             onFocus={(e) => e.currentTarget.select()}
-            className="flex-1 bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs text-gray-300 outline-none"
+            className="flex-1 field-input rounded-lg px-3 py-2 text-xs text-gray-300 outline-none"
           />
           <button
             onClick={async () => {
@@ -375,7 +375,7 @@ export default function ManageRoomPage() {
       </section>
 
       {isOwner && (
-        <section className="glass-card rounded-2xl p-5">
+        <section className="feed-card rounded-2xl p-5">
           <button
             onClick={toggleShowOnProfile}
             className="w-full flex items-center justify-between gap-3 text-left"
@@ -400,7 +400,7 @@ export default function ManageRoomPage() {
       )}
 
       {isOwner && (
-        <section className="web-only glass-card rounded-2xl p-5 space-y-3">
+        <section className="web-only feed-card rounded-2xl p-5 space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Membership price</h2>
           {!payoutsEnabled ? (
             <p className="text-xs text-gray-500">
@@ -416,7 +416,7 @@ export default function ManageRoomPage() {
                   onChange={(e) => setPriceDollars(e.target.value.replace(/[^0-9.]/g, ""))}
                   inputMode="decimal"
                   placeholder="0.00"
-                  className="w-24 bg-[var(--bg)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[var(--green)]"
+                  className="w-24 field-input rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[var(--green)]"
                 />
                 <span className="text-gray-500 text-sm">/ month</span>
                 <button onClick={savePrice} className="ml-auto text-sm font-semibold px-3 py-1.5 rounded-lg bg-[var(--green)] text-black">
@@ -431,7 +431,7 @@ export default function ManageRoomPage() {
       )}
 
       {isOwner && (
-      <section className="glass-card rounded-2xl overflow-hidden">
+      <section className="feed-card rounded-2xl overflow-hidden">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 p-4 pb-2">Topics</h2>
         {topics.map((t, i) => (
           <div key={t.id} className="px-4 py-3 border-t border-[var(--border)] space-y-3">
@@ -483,7 +483,7 @@ export default function ManageRoomPage() {
       )}
 
       {members.some((m) => m.status === "pending") && (
-        <section className="glass-card rounded-2xl overflow-hidden">
+        <section className="feed-card rounded-2xl overflow-hidden">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--green)] p-4 pb-2">
             Join requests ({members.filter((m) => m.status === "pending").length})
           </h2>
@@ -500,7 +500,7 @@ export default function ManageRoomPage() {
         </section>
       )}
 
-      <section className="glass-card rounded-2xl overflow-hidden">
+      <section className="feed-card rounded-2xl overflow-hidden">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 p-4 pb-2">
           Members ({members.filter((m) => m.status !== "pending").length})
         </h2>
@@ -558,7 +558,7 @@ export default function ManageRoomPage() {
       </section>
 
       {isOwner && (
-        <section className="glass-card rounded-2xl p-5 border border-red-500/20">
+        <section className="feed-card feed-card-loss rounded-2xl p-5 border border-red-500/20">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-red-400/80 mb-2">Danger zone</h2>
           <p className="text-xs text-gray-500 mb-3">
             Deleting the channel removes every topic, message and membership. This can&apos;t be undone.
