@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { avatarSrc } from "@/lib/avatarSrc";
 import { createPortal } from "react-dom";
 import { Radio, X, Volume2, VolumeX, Maximize2, Play, Pause, Mic, MicOff, Eye } from "lucide-react";
 import { startBroadcast, watchStream, localDay, type Broadcast } from "@/lib/streamClient";
@@ -502,7 +503,7 @@ export default function ChannelLive({
                     >
                       {v.avatarUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={v.avatarUrl} alt="" className="w-5 h-5 rounded-full object-cover shrink-0" />
+                        <img src={avatarSrc(v.avatarUrl)} alt="" className="w-5 h-5 rounded-full object-cover shrink-0" />
                       ) : (
                         <span className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[10px] shrink-0">
                           {(v.handle ?? "?").charAt(0).toUpperCase()}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { avatarSrc } from "@/lib/avatarSrc";
 import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
@@ -240,7 +241,7 @@ export default async function LandingPage() {
                     >
                       {c.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.avatar_url} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                        <img src={avatarSrc(c.avatar_url)} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
                       ) : (
                         <div className="w-12 h-12 rounded-xl bg-green-500/15 flex items-center justify-center text-lg font-bold text-green-400 shrink-0">
                           {c.name[0]?.toUpperCase() ?? "#"}

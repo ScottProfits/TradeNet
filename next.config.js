@@ -14,7 +14,12 @@ const nextConfig = {
         hostname: "nxcjjpfiubjrnlribnma.supabase.co",
         pathname: "/storage/v1/object/public/**",
       },
+      // Profile photos that came from sign-up (Clerk) — resized for avatars.
+      { protocol: "https", hostname: "img.clerk.com" },
+      { protocol: "https", hostname: "images.clerk.dev" },
     ],
+    // Cache resized images for a week (avatar URLs change when replaced).
+    minimumCacheTTL: 604800,
   },
   webpack: (config, { isServer }) => {
     if (isServer) {

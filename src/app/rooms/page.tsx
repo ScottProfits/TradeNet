@@ -84,10 +84,12 @@ export default function RoomsPage() {
 
       {!loading && mine.length > 0 && (
         <section className="space-y-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 px-1">Your channels</h2>
+          <h2 className="ch-mono text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500 px-1 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--green)] shadow-[0_0_6px_var(--green)]" /> Your channels
+          </h2>
           <div className="space-y-2.5">
-            {mine.map((r) => (
-              <RoomCard key={r.id} room={r} userId={userId} live={liveRooms.has(r.id)} />
+            {mine.map((r, i) => (
+              <RoomCard key={r.id} room={r} userId={userId} live={liveRooms.has(r.id)} channelNo={i + 1} />
             ))}
           </div>
         </section>
@@ -95,8 +97,8 @@ export default function RoomsPage() {
 
       {!loading && (
         <section className="space-y-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 px-1 flex items-center gap-1.5">
-            <Compass className="w-3.5 h-3.5" /> Discover
+          <h2 className="ch-mono text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500 px-1 flex items-center gap-1.5">
+            <Compass className="w-3.5 h-3.5 text-[var(--green)]" /> Discover
           </h2>
           {browse.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[var(--border)] p-10 text-center">
@@ -106,8 +108,8 @@ export default function RoomsPage() {
             </div>
           ) : (
             <div className="space-y-2.5">
-              {browse.map((r) => (
-                <RoomCard key={r.id} room={r} userId={userId} showOwner live={liveRooms.has(r.id)} />
+              {browse.map((r, i) => (
+                <RoomCard key={r.id} room={r} userId={userId} showOwner live={liveRooms.has(r.id)} channelNo={mine.length + i + 1} />
               ))}
             </div>
           )}
@@ -117,27 +119,34 @@ export default function RoomsPage() {
   );
 }
 
-function RoomCard({ room, userId, showOwner, live }: { room: Room; userId?: string | null; showOwner?: boolean; live?: boolean }) {
+function RoomCard({ room, userId, showOwner, live, channelNo = 1 }: { room: Room; userId?: string | null; showOwner?: boolean; live?: boolean; channelNo?: number }) {
   const paid = !!room.price_cents && room.price_cents > 0;
   return (
     <Link
       href={`/rooms/${room.slug}`}
-      className={`${paidRoomClass(room, userId)} group flex items-center gap-3.5 p-3.5 rounded-2xl glass-card border border-[var(--border)] hover:border-[var(--green)]/30 transition-colors`}
+      style={{ animationDelay: `${Math.min(channelNo - 1, 8) * 70}ms` }}
+      className={`${paidRoomClass(room, userId)} ch-card group flex items-center gap-3.5 p-3.5 rounded-2xl hover:border-[var(--green)]/40 active:scale-[0.99] transition-[border-color,transform]`}
     >
-      <SafeAvatar
-        src={room.avatar_url}
-        alt={room.name}
-        initials={room.name}
-        className="w-14 h-14 rounded-2xl text-lg shrink-0"
-      />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="font-semibold text-[15px] text-white truncate">{room.name}</span>
+      {/* Thumbnail as a little bezelled TV screen */}
+      <div className="ch-screen shrink-0">
+        <SafeAvatar
+          src={room.avatar_url}
+          alt={room.name}
+          initials={room.name}
+          className="w-14 h-14 rounded-[13px] text-lg"
+        />
+      </div>
+      <div className="relative z-[1] flex-1 min-w-0">
+        <div className="ch-mono flex items-center gap-2 text-[10px] font-bold tracking-[0.15em] mb-0.5">
+          <span className="ch-number">CH {String(channelNo).padStart(2, "0")}</span>
           {live && (
-            <span className="flex items-center gap-1 text-[9px] font-bold text-red-500 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /> LIVE
+            <span className="ch-onair flex items-center gap-1 rounded px-1.5 py-px text-[9px] tracking-[0.12em]">
+              <span className="w-1.5 h-1.5 rounded-full bg-white" /> ON AIR
             </span>
           )}
+        </div>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="font-semibold text-[15px] text-white truncate">{room.name}</span>
           {paid && <Lock className="w-3 h-3 text-[var(--green)] shrink-0" />}
           {room.visibility === "unlisted" && (
             <span className="text-[9px] font-semibold uppercase tracking-wide text-[var(--green)] border border-[var(--green)]/30 rounded px-1 py-px shrink-0">
@@ -156,7 +165,7 @@ function RoomCard({ room, userId, showOwner, live }: { room: Room; userId?: stri
             {room.description}
           </p>
         )}
-        <div className="flex items-center gap-2 mt-1.5 text-[11px]">
+        <div className="ch-mono flex items-center gap-2 mt-1.5 text-[11px]">
           <span className="text-gray-500 flex items-center gap-1">
             <Users className="w-3 h-3" /> {room.member_count}
           </span>
@@ -169,7 +178,7 @@ function RoomCard({ room, userId, showOwner, live }: { room: Room; userId?: stri
           </span>
         </div>
       </div>
-      <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-[var(--green)] transition-colors shrink-0" />
+      <ChevronRight className="relative z-[1] w-4 h-4 text-gray-600 group-hover:text-[var(--green)] transition-colors shrink-0" />
     </Link>
   );
 }

@@ -14,7 +14,7 @@ import { RealPost, realTradeToCardProps, type RealTrade } from "@/lib/tradeCardP
 import type { Reposter } from "@/components/feed/Repost";
 import { Trade as TradeCardTrade, Trader } from "@/types";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
-import SafeAvatar from "@/components/ui/SafeAvatar";
+import SafeAvatar, { avatarSrc } from "@/components/ui/SafeAvatar";
 import { clsx } from "clsx";
 import Link from "next/link";
 import RithmicConnectModal from "@/components/brokers/RithmicConnectModal";
@@ -563,7 +563,7 @@ function ProfilePageInner() {
               {profile.avatar_url && !avatarLoadFailed ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={profile.avatar_url}
+                  src={avatarSrc(profile.avatar_url)}
                   alt={profile.handle}
                   className="w-24 h-24 rounded-full object-cover"
                   onError={() => setAvatarLoadFailed(true)}
