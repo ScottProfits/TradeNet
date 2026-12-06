@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RyzrLogo from "@/components/ui/RyzrLogo";
 import { avatarSrc } from "@/lib/avatarSrc";
 import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
@@ -7,16 +8,6 @@ import FinancialDisclosures from "@/components/ui/FinancialDisclosures";
 import { supabase } from "@/lib/supabase";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-function VerifiedCandle({ className = "w-8 h-8" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-      <rect x="14" y="2" width="4" height="6" rx="1" fill="#22c55e" />
-      <rect x="10" y="8" width="12" height="16" rx="2" fill="#22c55e" />
-      <rect x="14" y="24" width="4" height="6" rx="1" fill="#22c55e" />
-      <path d="M6 12h4M22 12h4" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 const FEATURES = [
   { emoji: "📊", title: "Post Your Trades", desc: "Share ticker, direction, P&L, and charts. Your track record, public and permanent." },
@@ -125,23 +116,23 @@ export default async function LandingPage() {
   const { trades, posts, channels, traders, tradeCount } = await getLandingData();
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-brand-dark text-white">
       {/* Nav */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-md border-b border-white/5" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-brand-dark/80 backdrop-blur-md border-b border-white/5" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <VerifiedCandle className="w-7 h-7" />
+            <RyzrLogo className="w-7 h-7" />
             <span className="font-bold text-lg tracking-tight">Ryzr</span>
           </div>
           <div className="flex items-center gap-3">
             {isLoggedIn ? (
-              <Link href="/feed" className="px-4 py-1.5 bg-green-500 text-black text-sm font-bold rounded-full hover:bg-green-400 transition-colors">
+              <Link href="/feed" className="px-4 py-1.5 bg-brand-green text-black text-sm font-bold rounded-full hover:bg-brand-green transition-colors">
                 Go to Feed
               </Link>
             ) : (
               <>
                 <Link href="/sign-in" className="text-sm text-gray-400 hover:text-white transition-colors">Sign In</Link>
-                <Link href="/sign-up" className="px-4 py-1.5 bg-green-500 text-black text-sm font-bold rounded-full hover:bg-green-400 transition-colors">
+                <Link href="/sign-up" className="px-4 py-1.5 bg-brand-green text-black text-sm font-bold rounded-full hover:bg-brand-green transition-colors">
                   Join Free
                 </Link>
               </>
@@ -154,26 +145,26 @@ export default async function LandingPage() {
       <section className="pt-32 pb-20 px-4 sm:px-6 text-center">
         <div className="max-w-3xl mx-auto space-y-6">
           {trades.length > 0 && (
-            <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-semibold px-3 py-1.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 bg-brand-green/10 border border-brand-green/20 text-brand-green text-xs font-semibold px-3 py-1.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-green animate-pulse" />
               Live trades happening now
             </div>
           )}
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight">
             The social network<br />
-            <span className="text-green-400">built for traders.</span>
+            <span className="text-brand-green">built for traders.</span>
           </h1>
           <p className="text-lg sm:text-xl text-gray-400 max-w-xl mx-auto leading-relaxed">
             Post your trades. Build your track record. Get ranked by real returns — not follower count.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             {isLoggedIn ? (
-              <Link href="/feed" className="px-8 py-3.5 bg-green-500 text-black font-bold text-base rounded-full hover:bg-green-400 transition-colors">
+              <Link href="/feed" className="px-8 py-3.5 bg-brand-green text-black font-bold text-base rounded-full hover:bg-brand-green transition-colors">
                 Go to Your Feed →
               </Link>
             ) : (
               <>
-                <Link href="/sign-up" className="px-8 py-3.5 bg-green-500 text-black font-bold text-base rounded-full hover:bg-green-400 transition-colors w-full sm:w-auto text-center">
+                <Link href="/sign-up" className="px-8 py-3.5 bg-brand-green text-black font-bold text-base rounded-full hover:bg-brand-green transition-colors w-full sm:w-auto text-center">
                   Start Posting Trades →
                 </Link>
                 <Link href="/sign-in" className="px-8 py-3.5 border border-white/10 text-white font-medium text-base rounded-full hover:border-white/30 transition-colors w-full sm:w-auto text-center">
@@ -192,8 +183,8 @@ export default async function LandingPage() {
           <div className="flex gap-8 animate-[marquee_30s_linear_infinite] whitespace-nowrap w-max">
             {[...trades, ...trades].map((t, i) => (
               <span key={`${t.id}-${i}`} className="text-xs text-gray-500 font-mono shrink-0">
-                <span className="text-green-400">@{t.handle}</span>{" "}
-                <span className={t.pnl >= 0 ? "text-green-400" : "text-red-400"}>{money(t.pnl)}</span>{" "}
+                <span className="text-brand-green">@{t.handle}</span>{" "}
+                <span className={t.pnl >= 0 ? "text-brand-green" : "text-red-400"}>{money(t.pnl)}</span>{" "}
                 {t.ticker} {t.direction}
               </span>
             ))}
@@ -209,7 +200,7 @@ export default async function LandingPage() {
           <p className="text-gray-500 text-center mb-12 text-sm">Built for the community. Not the influencer.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {FEATURES.map((f) => (
-              <div key={f.title} className="bg-white/[0.03] border border-white/5 rounded-2xl p-6 hover:border-green-500/20 hover:bg-green-500/[0.03] transition-all">
+              <div key={f.title} className="feed-card rounded-2xl p-6 hover:border-brand-green/30 transition-all">
                 <div className="text-2xl mb-3">{f.emoji}</div>
                 <h3 className="font-semibold text-white mb-1.5">{f.title}</h3>
                 <p className="text-sm text-gray-500 leading-relaxed">{f.desc}</p>
@@ -237,13 +228,13 @@ export default async function LandingPage() {
                     <Link
                       key={c.id}
                       href={`/rooms/${c.slug}`}
-                      className={`${paid ? "web-only " : ""}flex items-start gap-3 bg-white/[0.03] border border-white/5 rounded-2xl p-5 hover:border-green-500/30 hover:bg-green-500/[0.03] transition-all`}
+                      className={`${paid ? "web-only " : ""}flex items-start gap-3 bg-white/[0.03] border border-white/5 rounded-2xl p-5 hover:border-brand-green/30 hover:bg-brand-green/[0.03] transition-all`}
                     >
                       {c.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={avatarSrc(c.avatar_url)} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
                       ) : (
-                        <div className="w-12 h-12 rounded-xl bg-green-500/15 flex items-center justify-center text-lg font-bold text-green-400 shrink-0">
+                        <div className="w-12 h-12 rounded-xl bg-brand-green/15 flex items-center justify-center text-lg font-bold text-brand-green shrink-0">
                           {c.name[0]?.toUpperCase() ?? "#"}
                         </div>
                       )}
@@ -252,7 +243,7 @@ export default async function LandingPage() {
                         {c.description && <p className="text-xs text-gray-500 line-clamp-2 mt-0.5">{c.description}</p>}
                         <div className="flex items-center gap-2 mt-2 text-[11px]">
                           <span className="text-gray-500">{c.member_count.toLocaleString()} member{c.member_count === 1 ? "" : "s"}</span>
-                          <span className={`font-semibold px-1.5 py-0.5 rounded-full ${paid ? "bg-green-500/15 text-green-400" : "bg-white/[0.06] text-gray-400"}`}>
+                          <span className={`font-semibold px-1.5 py-0.5 rounded-full ${paid ? "bg-brand-green/15 text-brand-green" : "bg-white/[0.06] text-gray-400"}`}>
                             {paid ? `$${(c.price_cents! / 100).toFixed(c.price_cents! % 100 === 0 ? 0 : 2)}/mo` : "Free"}
                           </span>
                         </div>
@@ -287,15 +278,15 @@ export default async function LandingPage() {
       {/* Networking section */}
       <section className="py-20 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="bg-gradient-to-br from-green-500/10 via-green-500/5 to-transparent border border-green-500/15 rounded-3xl p-8 sm:p-12">
+          <div className="bg-gradient-to-br from-brand-green/10 via-brand-green/5 to-transparent border border-brand-green/15 rounded-3xl p-8 sm:p-12">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
               <div className="space-y-5">
-                <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-semibold px-3 py-1.5 rounded-full">
+                <div className="inline-flex items-center gap-2 bg-brand-green/10 border border-brand-green/20 text-brand-green text-xs font-semibold px-3 py-1.5 rounded-full">
                   🤝 Built for connection
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
                   More than a feed.<br />
-                  <span className="text-green-400">A trading community.</span>
+                  <span className="text-brand-green">A trading community.</span>
                 </h2>
                 <p className="text-gray-400 leading-relaxed">
                   Follow traders who match your style. Slide into DMs to talk setups. Comment on trades, debate entries, share your market thesis. Ryzr is where traders actually talk to each other — not just post into the void.
@@ -309,7 +300,7 @@ export default async function LandingPage() {
                     "Get notified when traders you follow post",
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5 text-sm text-gray-300">
-                      <span className="text-green-400 mt-0.5 shrink-0">✓</span>
+                      <span className="text-brand-green mt-0.5 shrink-0">✓</span>
                       {item}
                     </li>
                   ))}
@@ -317,8 +308,8 @@ export default async function LandingPage() {
               </div>
               <div className="space-y-3">
                 {posts.slice(0, 3).map((p) => (
-                  <div key={p.id} className="flex items-start gap-3 bg-white/[0.04] border border-white/5 rounded-2xl p-4">
-                    <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center text-xs font-bold text-green-400 shrink-0 mt-0.5">
+                  <div key={p.id} className="flex items-start gap-3 feed-card rounded-2xl p-4">
+                    <div className="w-8 h-8 rounded-full bg-brand-green/20 flex items-center justify-center text-xs font-bold text-brand-green shrink-0 mt-0.5">
                       {p.handle[0].toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -367,14 +358,14 @@ export default async function LandingPage() {
           )}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {trades.slice(0, 3).map((t) => (
-              <div key={t.id} className="bg-white/[0.03] border border-white/5 rounded-2xl p-6">
+              <div key={t.id} className="feed-card rounded-2xl p-6">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-bold text-white">${t.ticker}</span>
                   <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">{t.direction}</span>
                 </div>
-                <p className={`text-2xl font-extrabold mb-4 ${t.pnl >= 0 ? "text-green-400" : "text-red-400"}`}>{money(t.pnl)}</p>
+                <p className={`text-2xl font-extrabold mb-4 ${t.pnl >= 0 ? "text-brand-green" : "text-red-400"}`}>{money(t.pnl)}</p>
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-green-500/20 flex items-center justify-center text-xs font-bold text-green-400">
+                  <div className="w-7 h-7 rounded-full bg-brand-green/20 flex items-center justify-center text-xs font-bold text-brand-green">
                     {t.handle[0].toUpperCase()}
                   </div>
                   <div>
@@ -390,7 +381,7 @@ export default async function LandingPage() {
                   <span className="text-sm font-bold text-white">${t.ticker}</span>
                   <ExampleTag />
                 </div>
-                <p className={`text-2xl font-extrabold mb-4 ${t.pnl >= 0 ? "text-green-400" : "text-red-400"}`}>{money(t.pnl)}</p>
+                <p className={`text-2xl font-extrabold mb-4 ${t.pnl >= 0 ? "text-brand-green" : "text-red-400"}`}>{money(t.pnl)}</p>
                 <div>
                   <p className="text-xs font-semibold text-gray-300">Example trade</p>
                   <p className="text-[10px] text-gray-600">Sample card — not a real user or trade</p>
@@ -455,15 +446,15 @@ export default async function LandingPage() {
       {/* CTA */}
       <section className="py-24 px-4 sm:px-6 text-center">
         <div className="max-w-xl mx-auto space-y-6">
-          <VerifiedCandle className="w-10 h-10 mx-auto" />
+          <RyzrLogo className="w-10 h-10 mx-auto" />
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Your track record starts today.</h2>
           <p className="text-gray-500">Post your first trade. Get on the leaderboard. Build something real.</p>
           {isLoggedIn ? (
-            <Link href="/feed" className="inline-block mt-2 px-10 py-4 bg-green-500 text-black font-bold text-base rounded-full hover:bg-green-400 transition-colors">
+            <Link href="/feed" className="inline-block mt-2 px-10 py-4 bg-brand-green text-black font-bold text-base rounded-full hover:bg-brand-green transition-colors">
               Go to Feed →
             </Link>
           ) : (
-            <Link href="/sign-up" className="inline-block mt-2 px-10 py-4 bg-green-500 text-black font-bold text-base rounded-full hover:bg-green-400 transition-colors">
+            <Link href="/sign-up" className="inline-block mt-2 px-10 py-4 bg-brand-green text-black font-bold text-base rounded-full hover:bg-brand-green transition-colors">
               Join Ryzr Free →
             </Link>
           )}

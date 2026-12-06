@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import RyzrLogo from "@/components/ui/RyzrLogo";
 import { useCachedFetch, peekCache } from "@/lib/useCachedFetch";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
@@ -125,7 +126,7 @@ export default function TradePage() {
         </button>
       ) : (
         <Link href="/" className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm pt-2">
-          <VerifiedCandle className="w-5 h-5" />
+          <RyzrLogo className="w-5 h-5" />
           <span className="font-bold text-white">Ryzr</span>
         </Link>
       )}

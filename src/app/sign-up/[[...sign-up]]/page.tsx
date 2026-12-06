@@ -1,37 +1,28 @@
 "use client";
 import { SignUp } from "@clerk/nextjs";
+import RyzrLogo from "@/components/ui/RyzrLogo";
 import FinancialDisclosures from "@/components/ui/FinancialDisclosures";
 
-function VerifiedCandle({ className = "w-7 h-7" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-      <rect x="14" y="2" width="4" height="6" rx="1" fill="#22c55e" />
-      <rect x="10" y="8" width="12" height="16" rx="2" fill="#22c55e" />
-      <rect x="14" y="24" width="4" height="6" rx="1" fill="#22c55e" />
-      <path d="M6 12h4M22 12h4" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 export default function SignUpPage() {
   return (
-    <div className="min-h-screen bg-[#080808] flex flex-col">
+    <div className="min-h-screen bg-brand-dark flex flex-col">
     <div className="flex flex-col lg:flex-row">
 
       {/* LEFT — social proof panel, desktop only */}
       <div className="relative hidden lg:flex flex-col justify-between w-1/2 p-12 overflow-hidden border-r border-white/5">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-green/5 via-transparent to-transparent" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:40px_40px]" />
 
         <div className="relative z-10 space-y-12">
           <div className="flex items-center gap-2.5">
-            <VerifiedCandle className="w-8 h-8" />
+            <RyzrLogo className="w-8 h-8" />
             <span className="text-2xl font-black text-white tracking-tight">Ryzr</span>
           </div>
           <div className="space-y-4">
             <h1 className="text-5xl font-extrabold text-white leading-tight tracking-tight">
               Your P&L.<br />
-              <span className="text-green-400">Your rank.</span><br />
+              <span className="text-brand-green">Your rank.</span><br />
               Your proof.
             </h1>
             <p className="text-gray-400 text-lg leading-relaxed max-w-sm">
@@ -46,7 +37,7 @@ export default function SignUpPage() {
       <div className="flex flex-col justify-center items-center w-full lg:w-1/2 min-h-screen px-4 py-12">
         {/* Mobile logo */}
         <div className="flex items-center gap-2 mb-6 lg:hidden">
-          <VerifiedCandle className="w-7 h-7" />
+          <RyzrLogo className="w-7 h-7" />
           <span className="text-2xl font-black text-white">Ryzr</span>
         </div>
 
@@ -64,7 +55,7 @@ export default function SignUpPage() {
               { label: "Avg win rate", value: "67%" },
             ].map((s) => (
               <div key={s.label} className="bg-white/[0.04] border border-white/8 rounded-xl p-3 text-center">
-                <p className="text-base font-bold text-green-400">{s.value}</p>
+                <p className="text-base font-bold text-brand-green">{s.value}</p>
                 <p className="text-[10px] text-gray-500 mt-0.5">{s.label}</p>
               </div>
             ))}

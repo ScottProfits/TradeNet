@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import RyzrLogo from "@/components/ui/RyzrLogo";
 import { usePathname, useRouter } from "next/navigation";
 import { TrendingUp, Search, MessageSquare, X } from "lucide-react";
 import { clsx } from "clsx";
@@ -111,7 +112,7 @@ export default function Navbar() {
     <nav className="hidden lg:block border-b border-[var(--border)] bg-[var(--bg)] sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-3 flex items-center gap-2 h-11 w-full">
         <Link href="/feed" className="flex items-center gap-2 font-bold text-white shrink-0">
-          <TrendingUp className="w-5 h-5 text-[var(--green)]" />
+          <RyzrLogo className="w-6 h-6" />
           Ryzr
         </Link>
 
