@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef, Suspense } from "react";
+import { useEffect, useState, useRef, Suspense, useLayoutEffect } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { Send, Heart, ImagePlus, Video, X } from "lucide-react";
@@ -52,7 +52,17 @@ function ChatPageInner() {
   const isDemo = searchParams.get("demo") === "1";
   const { userId } = useAuth();
   const [messages, setMessages] = useState<Message[]>(isDemo ? demoMessages : []);
+  // Remember who we've chatted with so the header paints instantly on return.
   const [partner, setPartner] = useState<Profile | null>(isDemo ? demoPartner : null);
+  // Read it before first paint (not in useState, so server and client
+  // render the same markup).
+  useLayoutEffect(() => {
+    if (isDemo) return;
+    try {
+      const raw = sessionStorage.getItem(`dm-partner:${handle}`);
+      if (raw) setPartner((prev) => prev ?? (JSON.parse(raw) as Profile));
+    } catch {}
+  }, [handle, isDemo]);
   // False until the first message fetch returns, so an existing chat shows a
   // spinner instead of flashing "Start the conversation".
   const [loaded, setLoaded] = useState(isDemo);
@@ -138,10 +148,17 @@ function ChatPageInner() {
   useEffect(() => {
     if (isDemo) return;
     // Load partner profile
-    fetch(`/api/profile/${handle}`)
+    fetch(`/api/profile/${handle}?lite=1`)
       .then((r) => r.ok ? r.json() : null)
       .then((d) => {
-        if (d?.profile) setPartner(d.profile);
+        if (d?.profile) {
+          // Same person as the cached copy? Keep the object so the message
+          // load below doesn't run twice.
+          setPartner((prev) =>
+            prev && prev.id === d.profile.id && prev.avatar_url === d.profile.avatar_url ? prev : d.profile
+          );
+          try { sessionStorage.setItem(`dm-partner:${handle}`, JSON.stringify(d.profile)); } catch {}
+        }
         else setLoaded(true); // no such user — nothing to load
       })
       .catch(() => setLoaded(true));

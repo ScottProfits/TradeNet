@@ -1118,7 +1118,12 @@ function ProfilePageInner() {
                             : "bg-[var(--green)] text-black hover:bg-[var(--green)]/90"
                         )}
                       >
-                        {isFollowingUser ? "Following ✓" : modal === "followers" ? "Follow Back" : "Follow"}
+                        {isFollowingUser
+                          ? "Following ✓"
+                          : // Only on your own Followers list do these people follow you.
+                            modal === "followers" && data?.isOwner
+                            ? "Follow Back"
+                            : "Follow"}
                       </button>
                     )}
                   </div>

@@ -23,6 +23,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ handle: 
     .single();
 
   if (error || !profile) return new Response("Not found", { status: 404 });
+  // ?lite=1 — just the profile (e.g. a DM header needs only name + photo).
+  if (url.searchParams.get("lite")) {
+    const { id, handle: h, full_name, avatar_url, verified } = profile;
+    return Response.json({ profile: { id, handle: h, full_name, avatar_url, verified } });
+  }
 
   const isOwner = userId === profile.id;
   let tradesQuery = supabase
