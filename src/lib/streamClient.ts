@@ -2,6 +2,18 @@
 // through our own API (which holds the Cloudflare secret); this module only
 // does getDisplayMedia + RTCPeerConnection wiring.
 
+import { errorMessage } from "@/lib/apiError";
+
+// A signed-out request is answered by Clerk with an HTML 404 page; turn that
+// (and any other non-text error) into a short message instead of raw markup.
+async function streamError(res: Response, fallback: string): Promise<Error> {
+  const html = !(res.headers.get("content-type") ?? "").match(/text\/plain|application\/json/);
+  if (html && (res.status === 404 || res.status === 401)) {
+    return new Error("You've been signed out. Sign in again, then try once more.");
+  }
+  return new Error(await errorMessage(res, fallback));
+}
+
 // Screen-share is a static-ish trading screen: cap it hard for cost + clarity.
 // `surfaceSwitching: include` lets the broadcaster change what they're sharing
 // without dropping the track (so the stream doesn't end on a switch).
@@ -89,7 +101,7 @@ export async function startBroadcast(
   if (!res.ok) {
     pc.close();
     outbound.getTracks().forEach((t) => t.stop());
-    throw new Error(await res.text());
+    throw await streamError(res, "Could not start the stream.");
   }
   const { streamId, answer } = await res.json();
   await pc.setRemoteDescription({ type: "answer", sdp: answer });
@@ -123,7 +135,7 @@ export async function startBroadcast(
 /** Subscribe to a live channel stream and get a MediaStream to play. */
 export async function watchStream(streamId: string): Promise<{ pc: RTCPeerConnection; stream: MediaStream }> {
   const start = await fetch(`/api/stream/${streamId}/watch`, { method: "POST" });
-  if (!start.ok) throw new Error(await start.text());
+  if (!start.ok) throw await streamError(start, "Couldn't connect to the stream.");
   const { viewerSessionId, offer } = await start.json();
 
   const pc = new RTCPeerConnection({ iceServers: await iceServers(), bundlePolicy: "max-bundle" });
@@ -141,7 +153,7 @@ export async function watchStream(streamId: string): Promise<{ pc: RTCPeerConnec
   });
   if (!done.ok) {
     pc.close();
-    throw new Error(await done.text());
+    throw await streamError(done, "Couldn't connect to the stream.");
   }
   return { pc, stream: remote };
 }
