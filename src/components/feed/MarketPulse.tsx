@@ -54,7 +54,7 @@ export default function MarketPulse() {
       {/* Market clocks */}
       <div className="grid grid-cols-3 divide-x divide-white/[0.06]">
         {[
-          { name: "Tokyo", time: ms.tokyoTime, open: ms.isTokyoOpen, flag: "🇯🇵", session: undefined as NySession | undefined },
+          { name: "Asia", time: ms.tokyoTime, open: ms.isTokyoOpen, flag: "🇯🇵", session: undefined as NySession | undefined },
           { name: "London", time: ms.lonTime, open: ms.isLondonOpen, flag: "🇬🇧" },
           { name: "New York", time: ms.nyTime, open: ms.isOpen, flag: "🇺🇸", session: ms.nySession },
         ].map((m) => (

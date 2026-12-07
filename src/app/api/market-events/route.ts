@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { nySessionAt, nextNySession } from "@/lib/nySession";
+import { nySessionAt, nextNySession, isAsiaSession, isLondonSession } from "@/lib/nySession";
 
 // ── Economic calendar (hardcoded known dates) ──────────────────────────────
 const CALENDAR: { date: string; label: string; type: "fomc" | "cpi" | "nfp" | "ppi" | "event"; impact: "high" | "medium"; detail?: string }[] = [
@@ -55,21 +55,9 @@ function getMarketStatus() {
   const isPremarket = nySession === "premarket";
   const isAfterHours = nySession === "afterhours";
 
-  // London (LSE): Mon-Fri 8:00–16:30 GMT
-  const gmt = getMinutesInTZ("Europe/London");
-  const lonOpen = 8 * 60;
-  const lonClose = 16 * 60 + 30;
-  const isLondonOpen = gmt.day >= 1 && gmt.day <= 5 && gmt.total >= lonOpen && gmt.total < lonClose;
-
-  // Tokyo (TSE): Mon-Fri 9:00–15:30 JST (with lunch 11:30–12:30)
-  const jst = getMinutesInTZ("Asia/Tokyo");
-  const tkOpen = 9 * 60;
-  const tkClose = 15 * 60 + 30;
-  const tkLunchStart = 11 * 60 + 30;
-  const tkLunchEnd = 12 * 60 + 30;
-  const isTokyoOpen = jst.day >= 1 && jst.day <= 5 &&
-    jst.total >= tkOpen && jst.total < tkClose &&
-    !(jst.total >= tkLunchStart && jst.total < tkLunchEnd);
+  // London and Asia use trader session times in ET (see nySession.ts).
+  const isLondonOpen = isLondonSession(et.day, et.total);
+  const isTokyoOpen = isAsiaSession(et.day, et.total);
 
   // Countdown for NY
   let minutesUntilOpen = 0;
@@ -89,7 +77,7 @@ function getMarketStatus() {
 
   // Which markets are open right now
   const openMarkets: string[] = [];
-  if (isTokyoOpen) openMarkets.push("Tokyo");
+  if (isTokyoOpen) openMarkets.push("Asia");
   if (isLondonOpen) openMarkets.push("London");
   if (isNYOpen) openMarkets.push("New York");
 

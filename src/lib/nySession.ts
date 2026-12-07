@@ -60,3 +60,14 @@ export function nyCountdownText(
   if (next.session === "closed") return `${NY_SESSION_NAME[session]} · closes in ${fmt(next.minutes)}`;
   return `${NY_SESSION_NAME[session]} · ${NY_SESSION_NAME[next.session]} in ${fmt(next.minutes)}`;
 }
+
+// Trader sessions in ET (what futures day traders mean by "London" and
+// "Asia"), not the stock exchanges' own hours.
+//   Asia:   8:00 PM – 12:00 AM ET, Sunday–Thursday evenings
+//   London: 2:00 AM – 5:00 AM ET, Monday–Friday
+export function isAsiaSession(day: number, minutes: number): boolean {
+  return day >= 0 && day <= 4 && minutes >= 20 * 60;
+}
+export function isLondonSession(day: number, minutes: number): boolean {
+  return day >= 1 && day <= 5 && minutes >= 2 * 60 && minutes < 5 * 60;
+}

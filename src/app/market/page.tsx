@@ -97,7 +97,7 @@ export default function MarketPage() {
       {/* Market clocks */}
       <div className="grid grid-cols-3 gap-3">
         {[
-          { name: "Tokyo", time: marketStatus.tokyoTime, open: marketStatus.isTokyoOpen, flag: "🇯🇵", session: undefined as NySession | undefined },
+          { name: "Asia", time: marketStatus.tokyoTime, open: marketStatus.isTokyoOpen, flag: "🇯🇵", session: undefined as NySession | undefined },
           { name: "London", time: marketStatus.lonTime, open: marketStatus.isLondonOpen, flag: "🇬🇧" },
           { name: "New York", time: marketStatus.nyTime, open: marketStatus.isOpen, flag: "🇺🇸", session: marketStatus.nySession },
         ].map((m) => (
