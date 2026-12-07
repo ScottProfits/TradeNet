@@ -9,6 +9,7 @@ import { useState, useEffect, useRef } from "react";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import NotificationBell from "@/components/layout/NotificationBell";
 import SafeAvatar from "@/components/ui/SafeAvatar";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 
 interface SearchResult {
   id: string;
@@ -59,15 +60,9 @@ export default function Navbar() {
 
   const profileHref = profileHandle ? `/profile/${profileHandle}` : "/settings";
 
-  useEffect(() => {
-    if (!isSignedIn) return;
-    function loadUnread() {
-      fetch("/api/messages?unread=1").then((r) => r.ok ? r.json() : { count: 0 }).then((d) => setUnreadDms(d.count));
-    }
-    loadUnread();
-    const interval = setInterval(loadUnread, 30000);
-    return () => clearInterval(interval);
-  }, [isSignedIn]);
+  useVisibleInterval(() => {
+    fetch("/api/messages?unread=1").then((r) => r.ok ? r.json() : { count: 0 }).then((d) => setUnreadDms(d.count));
+  }, 30000, { enabled: !!isSignedIn });
 
   useEffect(() => {
     if (!query.trim()) { setResults([]); setTickerResults([]); return; }

@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { clsx } from "clsx";
 import { useCachedFetch } from "@/lib/useCachedFetch";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 
 interface TickerItem {
   id: string;
@@ -15,10 +16,7 @@ export default function LiveTicker() {
   const { data: items = [], refetch } = useCachedFetch<TickerItem[]>("live-ticker", "/api/live-ticker");
   const trackRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const interval = setInterval(() => void refetch(), 30000);
-    return () => clearInterval(interval);
-  }, [refetch]);
+  useVisibleInterval(() => void refetch(), 30000, { immediate: false });
 
   if (items.length === 0) return null;
 

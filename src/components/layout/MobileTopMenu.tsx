@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Grid2x2, Search, Bell, MessageSquare, Users } from "lucide-react";
 import { SignInButton, useAuth } from "@clerk/nextjs";
 import { useState, useEffect, useRef } from "react";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 
 export default function MobileTopMenu() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -11,16 +12,10 @@ export default function MobileTopMenu() {
   const [unreadNotifs, setUnreadNotifs] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isSignedIn) return;
-    function load() {
-      fetch("/api/messages?unread=1").then((r) => r.ok ? r.json() : { count: 0 }).then((d) => setUnreadDms(d.count));
-      fetch("/api/notifications").then((r) => r.ok ? r.json() : []).then((d) => setUnreadNotifs(d.filter((n: { read: boolean }) => !n.read).length));
-    }
-    load();
-    const interval = setInterval(load, 30000);
-    return () => clearInterval(interval);
-  }, [isSignedIn]);
+  useVisibleInterval(() => {
+    fetch("/api/messages?unread=1").then((r) => r.ok ? r.json() : { count: 0 }).then((d) => setUnreadDms(d.count));
+    fetch("/api/notifications").then((r) => r.ok ? r.json() : []).then((d) => setUnreadNotifs(d.filter((n: { read: boolean }) => !n.read).length));
+  }, 30000, { enabled: !!isSignedIn });
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {

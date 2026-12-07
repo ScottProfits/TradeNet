@@ -4,6 +4,7 @@ import { Clock, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useCachedFetch } from "@/lib/useCachedFetch";
 import { NY_SESSION_LABEL, nyCountdownText, type NySession } from "@/lib/nySession";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 
 interface MarketStatus {
   isOpen: boolean;
@@ -41,10 +42,7 @@ export default function MarketPulse() {
     todayEvents: CalendarEvent[];
   }>("market:events", "/api/market-events");
 
-  useEffect(() => {
-    const interval = setInterval(() => void refetch(), 60000);
-    return () => clearInterval(interval);
-  }, [refetch]);
+  useVisibleInterval(() => void refetch(), 60000, { immediate: false });
 
   if (!data) return null;
 

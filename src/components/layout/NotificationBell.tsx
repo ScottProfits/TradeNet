@@ -4,6 +4,7 @@ import { Bell, Heart, UserPlus, MessageCircle, CornerDownRight, Star, DoorOpen, 
 import Link from "next/link";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 
 interface Notification {
   id: string;
@@ -36,14 +37,9 @@ export default function NotificationBell() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    function load() {
-      fetch("/api/notifications").then((r) => r.ok ? r.json() : []).then(setNotifs);
-    }
-    load();
-    const interval = setInterval(load, 30000);
-    return () => clearInterval(interval);
-  }, []);
+  useVisibleInterval(() => {
+    fetch("/api/notifications").then((r) => r.ok ? r.json() : []).then(setNotifs);
+  }, 30000);
 
   useEffect(() => {
     function handler(e: MouseEvent) {

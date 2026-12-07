@@ -8,6 +8,7 @@ import { clsx } from "clsx";
 import PostTradeModal from "@/components/feed/PostTradeModal";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import { useNavVisibility } from "@/contexts/NavVisibilityContext";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 
 const PILL_HEIGHT = 46;
 const TAP_SIZE = 52;
@@ -29,21 +30,15 @@ export default function MobileNav() {
   const [exploreRevealed, setExploreRevealed] = useState(false);
   const [hasUnread, setHasUnread] = useState(false);
 
-  useEffect(() => {
-    if (!user?.id) return;
-    function load() {
-      Promise.all([
-        fetch("/api/messages?unread=1").then((r) => (r.ok ? r.json() : { count: 0 })),
-        fetch("/api/notifications").then((r) => (r.ok ? r.json() : [])),
-      ]).then(([dms, notifs]) => {
-        const unreadNotifs = Array.isArray(notifs) ? notifs.filter((n: { read: boolean }) => !n.read).length : 0;
-        setHasUnread(dms.count > 0 || unreadNotifs > 0);
-      });
-    }
-    load();
-    const interval = setInterval(load, 30000);
-    return () => clearInterval(interval);
-  }, [user?.id]);
+  useVisibleInterval(() => {
+    Promise.all([
+      fetch("/api/messages?unread=1").then((r) => (r.ok ? r.json() : { count: 0 })),
+      fetch("/api/notifications").then((r) => (r.ok ? r.json() : [])),
+    ]).then(([dms, notifs]) => {
+      const unreadNotifs = Array.isArray(notifs) ? notifs.filter((n: { read: boolean }) => !n.read).length : 0;
+      setHasUnread(dms.count > 0 || unreadNotifs > 0);
+    }).catch(() => {});
+  }, 30000, { enabled: !!user?.id });
 
   // Hide the nav the moment Explore becomes active; it stays hidden until the user scrolls down
   useEffect(() => {
