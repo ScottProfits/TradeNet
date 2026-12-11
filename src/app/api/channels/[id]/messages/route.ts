@@ -2,7 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendPushToUser } from "@/lib/push";
 import { getMembership, canParticipate, canModerate } from "@/lib/rooms";
-import { NextRequest } from "next/server";
+import { NextRequest, after } from "next/server";
 import { channelTopic, ping } from "@/lib/realtimePing";
 
 const PAGE = 30;
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // active members minus the sender. A per-user mute/preference pass and
   // batching can come later if rooms get large.
   await ping([{ topic: channelTopic(id), event: "msg" }]);
-  void notifyRoom(channel.room_id, channel.id, userId, sender?.handle ?? "someone", trimmed || (audioUrl ? "🎤 Voice note" : "📷 Photo"), channel.name);
+  after(notifyRoom(channel.room_id, channel.id, userId, sender?.handle ?? "someone", trimmed || (audioUrl ? "🎤 Voice note" : "📷 Photo"), channel.name).catch(() => {}));
 
   return Response.json({ ...data, deleted: false, sender: sender ?? null }, { status: 201 });
 }

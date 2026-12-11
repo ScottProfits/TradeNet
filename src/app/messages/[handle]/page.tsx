@@ -12,7 +12,7 @@ import LinkifiedText from "@/components/ui/LinkifiedText";
 import ExpandableImage from "@/components/feed/ExpandableImage";
 import ExpandableVideo from "@/components/feed/ExpandableVideo";
 import { supabase } from "@/lib/supabase";
-import { useRealtimePing } from "@/lib/useRealtimePing";
+import { useInboxRealtime } from "@/lib/inboxRealtime";
 import { isVideoUrl } from "@/lib/isVideoUrl";
 import { VIDEO_POSTER_DATA_URI } from "@/lib/videoPoster";
 import { extractVideoThumbnail } from "@/lib/extractVideoThumbnail";
@@ -216,15 +216,7 @@ function ChatPageInner() {
   }, [partner, isDemo]);
 
   // Realtime: the server pings my private inbox topic on every DM change.
-  const [inboxTopic, setInboxTopic] = useState<string | null>(null);
-  useEffect(() => {
-    if (isDemo || !isSignedIn) return;
-    fetch("/api/realtime/inbox")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.topic) setInboxTopic(d.topic); })
-      .catch(() => {});
-  }, [isDemo, isSignedIn]);
-  const realtimeConnected = useRealtimePing(inboxTopic, (event, payload) => {
+  const realtimeConnected = useInboxRealtime(!isDemo && isSignedIn, (event, payload) => {
     const id = partner?.id;
     if (!id) return;
     if (event !== "resync" && !(event === "dm" && (payload.from === id || payload.to === id))) return;

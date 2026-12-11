@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import { after } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendApnsNotification } from "@/lib/apns";
 
@@ -14,7 +15,17 @@ function init() {
   initialized = true;
 }
 
-export async function sendPushToUser(userId: string, payload: { title: string; body: string; url?: string }) {
+// Callers fire this without awaiting (`void sendPushToUser(...)`). On Vercel
+// the function can freeze as soon as the response is sent, which delayed
+// pushes until the next request woke it. Registering the send with after()
+// keeps the function alive until it has actually gone out.
+export function sendPushToUser(userId: string, payload: { title: string; body: string; url?: string }): Promise<void> {
+  const p = sendPushNow(userId, payload);
+  try { after(p); } catch { /* outside a request (e.g. a script) — just run it */ }
+  return p;
+}
+
+async function sendPushNow(userId: string, payload: { title: string; body: string; url?: string }) {
   init();
 
   const [{ data: subs }, { data: nativeTokens }] = await Promise.all([

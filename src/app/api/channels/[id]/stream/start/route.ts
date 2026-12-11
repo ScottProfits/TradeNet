@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getMembership, canModerate } from "@/lib/rooms";
 import { newSession, pushTracks, DAILY_STREAM_LIMIT_SECONDS, isStreamDead } from "@/lib/realtime";
 import { sendPushToUser } from "@/lib/push";
-import { NextRequest } from "next/server";
+import { NextRequest, after } from "next/server";
 
 // POST /api/channels/:id/stream/start
 // Body: { offer: string (SDP), videoMid: string, audioMid?: string, title?: string, day: "YYYY-MM-DD" }
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (error) return new Response(error.message, { status: 500 });
 
   // Tell the channel's members someone just went live.
-  void notifyLive(channel.room_id, id, userId).catch(() => {});
+  after(notifyLive(channel.room_id, id, userId).catch(() => {}));
 
   return Response.json({
     streamId: stream.id,

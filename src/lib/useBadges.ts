@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useVisibleInterval } from "@/lib/useVisibleInterval";
+import { useInboxRealtime } from "@/lib/inboxRealtime";
 
 // One shared poll for the unread-DM count and the notifications list.
 // The desktop Navbar, NotificationBell, MobileTopMenu and MobileNav are all
@@ -52,6 +53,10 @@ export function useBadges<N extends { read: boolean } = { read: boolean }>(enabl
     return () => { subs.delete(setS); };
   }, []);
   useVisibleInterval(() => void refreshBadges(), POLL_MS, { enabled });
+  // A new DM pings the inbox right away, so the red dot doesn't wait for the poll.
+  useInboxRealtime(enabled, (event) => {
+    if (event === "dm" || event === "resync") void refreshBadges(true);
+  });
   const unreadNotifs = s.notifs.filter((n) => !n.read).length;
   return { unreadDms: s.unreadDms, notifs: s.notifs as N[], unreadNotifs };
 }
