@@ -119,7 +119,10 @@ export async function POST(req: NextRequest) {
 
   // Realtime: both people's open chats (and other devices) refresh now.
   const dmPing = { event: "dm", payload: { from: userId, to: receiverId } };
-  await ping([{ topic: inboxTopic(receiverId), ...dmPing }, { topic: inboxTopic(userId), ...dmPing }]);
+  await ping([
+    { topic: inboxTopic(receiverId), event: "dm", payload: { ...dmPing.payload, incoming: true } },
+    { topic: inboxTopic(userId), ...dmPing },
+  ]);
 
   const { data: senderProfile } = await supabase
     .from("profiles")

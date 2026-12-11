@@ -25,7 +25,9 @@ function emit(next: Badges) {
 /** Fetch both now. Calls within a few seconds of the last fetch are skipped,
  *  so every subscriber's timer firing together costs one request pair. */
 export function refreshBadges(force = false): Promise<void> {
-  if (inflight) return inflight;
+  // A forced refresh (something was just marked read) must not reuse a
+  // request that started before the change: run again once it finishes.
+  if (inflight) return force ? inflight.then(() => refreshBadges(true)) : inflight;
   if (!force && Date.now() - lastAt < 10000) return Promise.resolve();
   inflight = Promise.all([
     fetch("/api/messages?unread=1").then((r) => (r.ok ? r.json() : { count: 0 })),
@@ -54,11 +56,23 @@ export function useBadges<N extends { read: boolean } = { read: boolean }>(enabl
   }, []);
   useVisibleInterval(() => void refreshBadges(), POLL_MS, { enabled });
   // A new DM pings the inbox right away, so the red dot doesn't wait for the poll.
-  useInboxRealtime(enabled, (event) => {
-    if (event === "dm" || event === "resync") void refreshBadges(true);
+  useInboxRealtime(enabled, (event, payload) => {
+    if (event !== "dm" && event !== "resync") return;
+    // A new incoming DM: show the dot now, then load the real count.
+    if (event === "dm" && payload.incoming && !location.pathname.startsWith("/messages/")) {
+      emit({ ...state, unreadDms: Math.max(state.unreadDms, 1) });
+    }
+    void refreshBadges(true);
   });
   const unreadNotifs = s.notifs.filter((n) => !n.read).length;
   return { unreadDms: s.unreadDms, notifs: s.notifs as N[], unreadNotifs };
+}
+
+/** Mark every notification read in the shared badge state right away, then
+ *  re-check once the server has saved it (pass the PATCH request). */
+export function markNotifsRead(saved?: Promise<unknown>) {
+  emit({ ...state, notifs: state.notifs.map((n) => ({ ...n, read: true })) });
+  if (saved) void saved.then(() => refreshBadges(true)).catch(() => {});
 }
 
 /** Clear the DM badge locally (e.g. when the Messages link is tapped). */

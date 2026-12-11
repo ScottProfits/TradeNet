@@ -10,6 +10,7 @@ import SafeAvatar from "@/components/ui/SafeAvatar";
 import PullToRefresh from "@/components/ui/PullToRefresh";
 import { demoNotifications } from "@/lib/demoData";
 import CandleLoader from "@/components/ui/CandleLoader";
+import { markNotifsRead } from "@/lib/useBadges";
 
 interface Notification {
   id: string;
@@ -89,7 +90,7 @@ function NotificationsPageInner() {
   useEffect(() => {
     if (isDemo || !data) return;
     if (data.some((n) => !n.read)) {
-      fetch("/api/notifications", { method: "PATCH" });
+      markNotifsRead(fetch("/api/notifications", { method: "PATCH" }));
       mutate(data.map((n) => ({ ...n, read: true })));
     }
   }, [isDemo, data, mutate]);
@@ -135,7 +136,7 @@ function NotificationsPageInner() {
         {notifs.length > 0 && (
           <button
             onClick={() => {
-              fetch("/api/notifications", { method: "PATCH" });
+              markNotifsRead(fetch("/api/notifications", { method: "PATCH" }));
               setNotifs((n) => (n ?? []).map((x) => ({ ...x, read: true })));
             }}
             className="text-xs text-gray-500 hover:text-white transition-colors"

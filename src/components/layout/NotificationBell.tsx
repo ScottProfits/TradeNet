@@ -5,7 +5,9 @@ import Link from "next/link";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import { useAuth } from "@clerk/nextjs";
-import { useBadges, updateBadgeNotifs } from "@/lib/useBadges";
+import { useBadges, updateBadgeNotifs, refreshBadges } from "@/lib/useBadges";
+
+const refreshAfter = (p: Promise<unknown>) => p.then(() => refreshBadges(true)).catch(() => {});
 
 interface Notification {
   id: string;
@@ -52,7 +54,7 @@ export default function NotificationBell() {
   function handleOpen() {
     setOpen((o) => !o);
     if (!open && unread > 0) {
-      fetch("/api/notifications", { method: "PATCH" });
+      void refreshAfter(fetch("/api/notifications", { method: "PATCH" }));
       updateBadgeNotifs<Notification>((n) => n.map((x) => ({ ...x, read: true })));
     }
   }
@@ -117,7 +119,7 @@ export default function NotificationBell() {
             <span className="font-semibold text-white text-sm">Notifications</span>
             {notifs.length > 0 && (
               <button
-                onClick={() => { fetch("/api/notifications", { method: "PATCH" }); updateBadgeNotifs<Notification>((n) => n.map((x) => ({ ...x, read: true }))); }}
+                onClick={() => { void refreshAfter(fetch("/api/notifications", { method: "PATCH" })); updateBadgeNotifs<Notification>((n) => n.map((x) => ({ ...x, read: true }))); }}
                 className="text-xs text-gray-500 hover:text-white transition-colors"
               >
                 Mark all read

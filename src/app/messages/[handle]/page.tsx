@@ -13,6 +13,7 @@ import ExpandableImage from "@/components/feed/ExpandableImage";
 import ExpandableVideo from "@/components/feed/ExpandableVideo";
 import { supabase } from "@/lib/supabase";
 import { useInboxRealtime } from "@/lib/inboxRealtime";
+import { refreshBadges } from "@/lib/useBadges";
 import { isVideoUrl } from "@/lib/isVideoUrl";
 import { VIDEO_POSTER_DATA_URI } from "@/lib/videoPoster";
 import { extractVideoThumbnail } from "@/lib/extractVideoThumbnail";
@@ -178,6 +179,7 @@ function ChatPageInner() {
     fetch(`/api/messages?with=${partner.id}`)
       .then((r) => r.ok ? r.json() : [])
       .then((d: Message[]) => {
+        void refreshBadges(true); // opening the thread marked it read
         setMessages(d);
         lastMessageIdRef.current = d.at(-1)?.id ?? null;
         setTimeout(() => bottomRef.current?.scrollIntoView({ block: "end" }), 50);
@@ -196,6 +198,7 @@ function ChatPageInner() {
         .then((d: Message[]) => {
           const newLastId = d.at(-1)?.id ?? null;
           const hasNewMessage = newLastId !== lastMessageIdRef.current;
+          if (hasNewMessage) void refreshBadges(true); // the fetch marked it read
           setMessages(d);
           lastMessageIdRef.current = newLastId;
           // Only auto-scroll if a genuinely new message arrived and the user was already at the bottom
