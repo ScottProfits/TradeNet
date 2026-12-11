@@ -52,10 +52,11 @@ function subscribe() {
   channel = client
     .channel(topic)
     .on("broadcast", { event: "*" }, (m) => emit(m.event, (m.payload ?? {}) as Record<string, unknown>))
-    .subscribe((status) => {
+    .subscribe((status, err) => {
       if (gen !== realtimeGeneration()) return; // an old, replaced client
       const up = status === "SUBSCRIBED";
-      setDebug({ status: up ? "connected" : status.toLowerCase(), since: Date.now() });
+      const detail = !up && err ? `: ${String(err.message ?? err).slice(0, 120)}` : "";
+      setDebug({ status: up ? "connected" : status.toLowerCase() + detail, since: Date.now() });
       setConnected(up);
       if (up) {
         if (healTimer) { clearTimeout(healTimer); healTimer = null; }
