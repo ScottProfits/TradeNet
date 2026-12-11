@@ -15,7 +15,7 @@ export default function LiveStatus() {
   return (
     <p className="text-center text-[11px] text-gray-600 pb-4">
       <span className={ok ? "text-green-500" : "text-amber-500"}>●</span> Live connection: {d.status} ({ago(d.since)})
-      {" · "}last ping: {d.lastEvent ? `${d.lastEvent} ${ago(d.lastPingAt)}` : "none yet"}
+      {" · "}last ping: {d.lastEvent ? `${d.lastEvent} ${ago(d.lastPingAt)}` : "none yet"}{d.resets ? ` · reconnects: ${d.resets}` : ""}
     </p>
   );
 }
