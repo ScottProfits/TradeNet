@@ -48,7 +48,7 @@ export default function RoomsPage() {
         .then((d) => setLiveRooms(new Set(d.live ?? [])))
         .catch(() => {});
     load();
-    const t = setInterval(load, 12000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 30000);
     return () => clearInterval(t);
   }, [userId]);
 

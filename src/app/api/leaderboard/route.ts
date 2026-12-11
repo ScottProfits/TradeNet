@@ -20,6 +20,10 @@ function getPrevRange(period: string, timeZone: string): [string, string] | null
   return null;
 }
 
+// Same for every visitor: let Vercel's CDN answer repeat requests so the
+// function only runs about once per 60s instead of once per open app.
+const CACHE = { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" };
+
 export async function GET(req: NextRequest) {
   const period = req.nextUrl.searchParams.get("period") ?? "all";
   const timeZone = resolveTimeZone(req.nextUrl.searchParams.get("tz"));
@@ -38,7 +42,7 @@ export async function GET(req: NextRequest) {
       : Promise.resolve({ data: null }),
   ]);
 
-  if (!trades) return Response.json([]);
+  if (!trades) return Response.json([], { headers: CACHE });
 
   // Aggregate current period
   const map = new Map<string, { pnl: number; trades: number; wins: number; profile: unknown }>();
@@ -66,6 +70,7 @@ export async function GET(req: NextRequest) {
       const prevRank = prevRankMap.get(entry.id);
       const rankChange = prevRank != null ? prevRank - (i + 1) : null;
       return { profile: entry.profile, pnl: entry.pnl, tradeCount: entry.tradeCount, winRate: entry.winRate, rankChange };
-    })
+    }),
+    { headers: CACHE }
   );
 }

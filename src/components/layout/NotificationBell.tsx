@@ -4,7 +4,8 @@ import { Bell, Heart, UserPlus, MessageCircle, CornerDownRight, Star, DoorOpen, 
 import Link from "next/link";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
-import { useVisibleInterval } from "@/lib/useVisibleInterval";
+import { useAuth } from "@clerk/nextjs";
+import { useBadges, updateBadgeNotifs } from "@/lib/useBadges";
 
 interface Notification {
   id: string;
@@ -33,13 +34,10 @@ function timeAgo(date: string) {
 }
 
 export default function NotificationBell() {
-  const [notifs, setNotifs] = useState<Notification[]>([]);
+  const { isSignedIn } = useAuth();
+  const { notifs } = useBadges<Notification>(!!isSignedIn);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-
-  useVisibleInterval(() => {
-    fetch("/api/notifications").then((r) => r.ok ? r.json() : []).then(setNotifs);
-  }, 30000);
 
   useEffect(() => {
     function handler(e: MouseEvent) {
@@ -55,7 +53,7 @@ export default function NotificationBell() {
     setOpen((o) => !o);
     if (!open && unread > 0) {
       fetch("/api/notifications", { method: "PATCH" });
-      setNotifs((n) => n.map((x) => ({ ...x, read: true })));
+      updateBadgeNotifs<Notification>((n) => n.map((x) => ({ ...x, read: true })));
     }
   }
 
@@ -119,7 +117,7 @@ export default function NotificationBell() {
             <span className="font-semibold text-white text-sm">Notifications</span>
             {notifs.length > 0 && (
               <button
-                onClick={() => { fetch("/api/notifications", { method: "PATCH" }); setNotifs((n) => n.map((x) => ({ ...x, read: true }))); }}
+                onClick={() => { fetch("/api/notifications", { method: "PATCH" }); updateBadgeNotifs<Notification>((n) => n.map((x) => ({ ...x, read: true }))); }}
                 className="text-xs text-gray-500 hover:text-white transition-colors"
               >
                 Mark all read

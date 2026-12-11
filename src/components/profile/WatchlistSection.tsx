@@ -64,7 +64,7 @@ export default function WatchlistSection({ handle, isOwner, open, onClose }: Pro
         .then((r) => r.ok ? r.json() : [])
         .then((d) => { setItems(d); setLoading(false); });
     load();
-    const interval = setInterval(load, 5000);
+    const interval = setInterval(() => { if (!document.hidden) load(); }, 30000);
     return () => clearInterval(interval);
   }, [open, handle]);
 

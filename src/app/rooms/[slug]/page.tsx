@@ -188,7 +188,7 @@ function RoomPageInner() {
     setPinned(null);
     if (!activeChannel || !canParticipate) return;
     void loadPinned(activeChannel);
-    const t = setInterval(() => void loadPinned(activeChannel), 20000);
+    const t = setInterval(() => { if (!document.hidden) void loadPinned(activeChannel); }, 60000);
     return () => clearInterval(t);
   }, [activeChannel, canParticipate, loadPinned]);
 
@@ -278,7 +278,7 @@ function RoomPageInner() {
     setLoadedChannel(null);
     setTypingUsers([]);
     fetchMessages(activeChannel);
-    const t = setInterval(() => fetchMessages(activeChannel, { silent: true }), 4000);
+    const t = setInterval(() => { if (!document.hidden) fetchMessages(activeChannel, { silent: true }); }, 4000);
     return () => clearInterval(t);
   }, [activeChannel, canParticipate, fetchMessages]);
 
@@ -291,7 +291,7 @@ function RoomPageInner() {
         .then((d) => setLiveChannels(new Set(d.live ?? [])))
         .catch(() => {});
     load();
-    const t = setInterval(load, 8000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 30000);
     return () => clearInterval(t);
   }, [room, canParticipate]);
 
@@ -308,7 +308,7 @@ function RoomPageInner() {
         )
         .catch(() => {});
     load();
-    const t = setInterval(load, 60000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 60000);
     return () => clearInterval(t);
   }, [room, isMod]);
 
@@ -317,14 +317,14 @@ function RoomPageInner() {
     if (!activeChannel || !canParticipate) return;
     const chatVisible = () => typeof window !== "undefined" && (window.innerWidth >= 768 || showChat);
     const poll = () => {
-      if (!chatVisible()) return;
+      if (!chatVisible() || document.hidden) return;
       fetch(`/api/channels/${activeChannel}/typing`)
         .then((r) => (r.ok ? r.json() : []))
         .then((h: string[]) => setTypingUsers(Array.isArray(h) ? h : []))
         .catch(() => {});
     };
     poll();
-    const t = setInterval(poll, 2500);
+    const t = setInterval(poll, 5000);
     return () => clearInterval(t);
   }, [activeChannel, canParticipate, showChat]);
 

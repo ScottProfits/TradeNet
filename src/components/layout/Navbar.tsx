@@ -9,7 +9,7 @@ import { useState, useEffect, useRef } from "react";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import NotificationBell from "@/components/layout/NotificationBell";
 import SafeAvatar from "@/components/ui/SafeAvatar";
-import { useVisibleInterval } from "@/lib/useVisibleInterval";
+import { useBadges, clearUnreadDms } from "@/lib/useBadges";
 
 interface SearchResult {
   id: string;
@@ -43,7 +43,7 @@ export default function Navbar() {
   const [tickerResults, setTickerResults] = useState<TickerResult[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [unreadDms, setUnreadDms] = useState(0);
+  const { unreadDms } = useBadges(!!isSignedIn);
   const [profileHandle, setProfileHandle] = useState<string | null>(null);
   const [profileAvatar, setProfileAvatar] = useState<string | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -59,10 +59,6 @@ export default function Navbar() {
   }, [user?.id, user?.username]);
 
   const profileHref = profileHandle ? `/profile/${profileHandle}` : "/settings";
-
-  useVisibleInterval(() => {
-    fetch("/api/messages?unread=1").then((r) => r.ok ? r.json() : { count: 0 }).then((d) => setUnreadDms(d.count));
-  }, 30000, { enabled: !!isSignedIn });
 
   useEffect(() => {
     if (!query.trim()) { setResults([]); setTickerResults([]); return; }
@@ -210,7 +206,7 @@ export default function Navbar() {
         <div className="ml-auto flex items-center gap-2">
           {isLoaded && isSignedIn ? (
             <>
-              <Link href="/messages" onClick={() => setUnreadDms(0)} className={clsx("hidden lg:flex relative p-1.5 rounded-lg transition-colors", pathname.startsWith("/messages") ? "text-white bg-white/10" : "text-gray-400 hover:text-white hover:bg-white/5")}>
+              <Link href="/messages" onClick={() => clearUnreadDms()} className={clsx("hidden lg:flex relative p-1.5 rounded-lg transition-colors", pathname.startsWith("/messages") ? "text-white bg-white/10" : "text-gray-400 hover:text-white hover:bg-white/5")}>
                 <MessageSquare className="w-5 h-5" />
                 {unreadDms > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[var(--red)] text-white text-[10px] font-bold rounded-full flex items-center justify-center">

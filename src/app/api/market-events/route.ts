@@ -98,6 +98,10 @@ function getMarketStatus() {
   };
 }
 
+// Same for every visitor: let Vercel's CDN answer repeat requests so the
+// function only runs about once per 30s instead of once per open app.
+const CACHE = { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" };
+
 export async function GET(req: NextRequest) {
   const type = req.nextUrl.searchParams.get("type") ?? "all";
 
@@ -121,7 +125,7 @@ export async function GET(req: NextRequest) {
   const todayEvents = CALENDAR.filter((e) => e.date === todayStr);
 
   if (type === "calendar") {
-    return Response.json({ upcomingEvents, todayEvents, marketStatus });
+    return Response.json({ upcomingEvents, todayEvents, marketStatus }, { headers: CACHE });
   }
 
   // ── Trending tickers (Yahoo Finance) ─────────────────────────────────────
@@ -214,5 +218,5 @@ export async function GET(req: NextRequest) {
     .sort((a, b) => b.published.localeCompare(a.published))
     .slice(0, 12);
 
-  return Response.json({ marketStatus, upcomingEvents, todayEvents, trending, news });
+  return Response.json({ marketStatus, upcomingEvents, todayEvents, trending, news }, { headers: CACHE });
 }

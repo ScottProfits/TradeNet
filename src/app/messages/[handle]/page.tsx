@@ -181,6 +181,7 @@ function ChatPageInner() {
 
     // Poll for new messages (messages table is server-only now, no client Realtime access)
     const interval = setInterval(() => {
+      if (document.hidden) return;
       const wasNearBottom = isNearBottom();
       fetch(`/api/messages?with=${partner.id}`)
         .then((r) => r.ok ? r.json() : [])

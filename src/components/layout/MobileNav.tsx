@@ -8,7 +8,7 @@ import { clsx } from "clsx";
 import PostTradeModal from "@/components/feed/PostTradeModal";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import { useNavVisibility } from "@/contexts/NavVisibilityContext";
-import { useVisibleInterval } from "@/lib/useVisibleInterval";
+import { useBadges } from "@/lib/useBadges";
 
 const PILL_HEIGHT = 46;
 const TAP_SIZE = 52;
@@ -28,17 +28,8 @@ export default function MobileNav() {
   const [collapsed, setCollapsed] = useState(false);
   const { isExploreActive } = useNavVisibility();
   const [exploreRevealed, setExploreRevealed] = useState(false);
-  const [hasUnread, setHasUnread] = useState(false);
-
-  useVisibleInterval(() => {
-    Promise.all([
-      fetch("/api/messages?unread=1").then((r) => (r.ok ? r.json() : { count: 0 })),
-      fetch("/api/notifications").then((r) => (r.ok ? r.json() : [])),
-    ]).then(([dms, notifs]) => {
-      const unreadNotifs = Array.isArray(notifs) ? notifs.filter((n: { read: boolean }) => !n.read).length : 0;
-      setHasUnread(dms.count > 0 || unreadNotifs > 0);
-    }).catch(() => {});
-  }, 30000, { enabled: !!user?.id });
+  const badges = useBadges(!!user?.id);
+  const hasUnread = badges.unreadDms > 0 || badges.unreadNotifs > 0;
 
   // Hide the nav the moment Explore becomes active; it stays hidden until the user scrolls down
   useEffect(() => {

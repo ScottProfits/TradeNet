@@ -143,9 +143,12 @@ export default function ChannelLive({
 
   useEffect(() => {
     poll();
-    const t = setInterval(poll, 5000);
+    const t = setInterval(() => {
+      if (document.hidden && !broadcastRef.current) return;
+      void poll();
+    }, status.live ? 5000 : 10000);
     return () => clearInterval(t);
-  }, [poll]);
+  }, [poll, status.live]);
 
   // Broadcaster heartbeat.
   useEffect(() => {
