@@ -15,8 +15,20 @@ const connListeners = new Set<(c: boolean) => void>();
 let channel: ReturnType<typeof supabase.channel> | null = null;
 let starting = false;
 let connected = false;
+let stopping: Promise<unknown> | null = null;
+let stopTimer: ReturnType<typeof setTimeout> | null = null;
+
+// What the connection is doing, for the status line in Settings.
+export type InboxDebug = { status: string; lastEvent: string | null; lastPingAt: number | null; since: number };
+let debug: InboxDebug = { status: "not started", lastEvent: null, lastPingAt: null, since: Date.now() };
+const debugListeners = new Set<(d: InboxDebug) => void>();
+function setDebug(patch: Partial<InboxDebug>) {
+  debug = { ...debug, ...patch };
+  debugListeners.forEach((l) => l(debug));
+}
 
 function emit(event: string, payload: Record<string, unknown>) {
+  if (event !== "resync") setDebug({ lastEvent: event, lastPingAt: Date.now() });
   listeners.forEach((l) => l(event, payload));
 }
 function setConnected(c: boolean) {
@@ -28,12 +40,17 @@ function onVisible() {
 }
 
 async function start() {
+  if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
   if (channel || starting) return;
   installRealtimeResume();
   starting = true;
   try {
-    const r = await fetch("/api/realtime/inbox");
-    if (!r.ok) return;
+    // supabase-js hands back the existing channel for a topic until it has
+    // fully closed, so a quick stop → start would "reuse" a dying channel.
+    if (stopping) await stopping;
+    setDebug({ status: "connecting", since: Date.now() });
+    const r = await fetch("/api/realtime/inbox", { cache: "no-store" });
+    if (!r.ok) { setDebug({ status: `no topic (HTTP ${r.status})`, since: Date.now() }); return; }
     const { topic } = await r.json();
     if (!topic || !listeners.size || channel) return;
     let first = true;
@@ -41,14 +58,15 @@ async function start() {
       .channel(topic)
       .on("broadcast", { event: "*" }, (m) => emit(m.event, (m.payload ?? {}) as Record<string, unknown>))
       .subscribe((status) => {
+        setDebug({ status: status === "SUBSCRIBED" ? "connected" : status.toLowerCase(), since: Date.now() });
         const up = status === "SUBSCRIBED";
         setConnected(up);
         if (up && !first) emit("resync", {}); // reconnected: pings may have been missed
         if (up) first = false;
       });
     document.addEventListener("visibilitychange", onVisible);
-  } catch {
-    /* polling is the backup */
+  } catch (e) {
+    setDebug({ status: `error: ${e instanceof Error ? e.message : "unknown"}`, since: Date.now() });
   } finally {
     starting = false;
   }
@@ -57,9 +75,23 @@ async function start() {
 function stop() {
   if (!channel) return;
   document.removeEventListener("visibilitychange", onVisible);
-  void supabase.removeChannel(channel);
+  const ch = channel;
   channel = null;
+  stopping = supabase.removeChannel(ch).catch(() => {}).finally(() => { stopping = null; });
   setConnected(false);
+  setDebug({ status: "stopped", since: Date.now() });
+}
+
+/** Connection state for the status line in Settings. */
+export function useInboxDebug(): InboxDebug {
+  const [d, setD] = useState(debug);
+  useEffect(() => {
+    debugListeners.add(setD);
+    setD(debug);
+    const t = setInterval(() => setD({ ...debug }), 1000); // keep "Xs ago" ticking
+    return () => { debugListeners.delete(setD); clearInterval(t); };
+  }, []);
+  return d;
 }
 
 /** Listen for inbox pings ("dm", and "resync" after a reconnect or return to
@@ -79,7 +111,12 @@ export function useInboxRealtime(enabled: boolean, onPing: Listener): boolean {
     return () => {
       listeners.delete(l);
       connListeners.delete(setIsConnected);
-      if (!listeners.size) stop();
+      // Brief gaps (e.g. pages without the top menu) shouldn't drop the
+      // connection; only close it if nothing re-subscribes for a while.
+      if (!listeners.size) {
+        if (stopTimer) clearTimeout(stopTimer);
+        stopTimer = setTimeout(() => { stopTimer = null; if (!listeners.size) stop(); }, 30000);
+      }
     };
   }, [enabled]);
 

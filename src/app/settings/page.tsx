@@ -15,6 +15,7 @@ import AvatarCropModal from "@/components/ui/AvatarCropModal";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeAvatar from "@/components/ui/SafeAvatar";
 import CandleLoader from "@/components/ui/CandleLoader";
+import LiveStatus from "@/components/ui/LiveStatus";
 
 export default function SettingsPage() {
   const { userId } = useAuth();
@@ -812,6 +813,7 @@ export default function SettingsPage() {
         <span className="text-gray-700">·</span>
         <a href="/terms" className="text-xs text-gray-600 hover:text-gray-400 transition-colors">Terms of Service</a>
       </div>
+      <LiveStatus />
 
       {cropSrc && (
         <AvatarCropModal

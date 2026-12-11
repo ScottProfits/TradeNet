@@ -10,6 +10,8 @@ import { installRealtimeResume } from "@/lib/realtimeResume";
 //
 // The handler also gets a "resync" event when the connection comes back or
 // the app returns to the foreground, since pings may have been missed then.
+const closing = new Map<string, Promise<unknown>>();
+
 export function useRealtimePing(
   topic: string | null,
   onPing: (event: string, payload: Record<string, unknown>) => void,
@@ -21,25 +23,38 @@ export function useRealtimePing(
   useEffect(() => {
     if (!topic) return;
     installRealtimeResume();
+    let cancelled = false;
+    let ch: ReturnType<typeof supabase.channel> | null = null;
     let first = true;
-    const ch = supabase
-      .channel(topic)
-      .on("broadcast", { event: "*" }, (m) => cb.current(m.event, (m.payload ?? {}) as Record<string, unknown>))
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          setConnected(true);
-          if (!first) cb.current("resync", {});
-          first = false;
-        } else {
-          setConnected(false);
-        }
-      });
+    void (async () => {
+      // Re-entering the same chat right after leaving it: wait for the old
+      // channel to finish closing, or supabase-js would hand it back to us.
+      const prev = closing.get(topic);
+      if (prev) await prev;
+      if (cancelled) return;
+      ch = supabase
+        .channel(topic)
+        .on("broadcast", { event: "*" }, (m) => cb.current(m.event, (m.payload ?? {}) as Record<string, unknown>))
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setConnected(true);
+            if (!first) cb.current("resync", {});
+            first = false;
+          } else {
+            setConnected(false);
+          }
+        });
+    })();
     const onVisible = () => { if (!document.hidden) cb.current("resync", {}); };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      cancelled = true;
       document.removeEventListener("visibilitychange", onVisible);
       setConnected(false);
-      void supabase.removeChannel(ch);
+      if (ch) {
+        const done = supabase.removeChannel(ch).catch(() => {}).finally(() => closing.delete(topic));
+        closing.set(topic, done);
+      }
     };
   }, [topic]);
 
