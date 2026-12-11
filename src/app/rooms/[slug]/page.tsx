@@ -324,7 +324,7 @@ function RoomPageInner() {
         .catch(() => {});
     };
     poll();
-    const t = setInterval(poll, 5000);
+    const t = setInterval(poll, 3000);
     return () => clearInterval(t);
   }, [activeChannel, canParticipate, showChat]);
 
