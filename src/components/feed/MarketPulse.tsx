@@ -72,34 +72,34 @@ export default function MarketPulse() {
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-t border-white/[0.06] bg-black/20">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-white/[0.06] bg-black/20">
+        <div className="flex items-center gap-2 min-w-0">
           {ms.openMarkets.length > 0 ? (
-            <span className="flex items-center gap-1.5 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold px-2.5 py-1 rounded-full">
+            <span className="shrink-0 whitespace-nowrap flex items-center gap-1.5 bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold px-2.5 py-1 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
               {ms.openMarkets.join(" · ")} OPEN
             </span>
           ) : ms.nySession && ms.nySession !== "closed" ? (
-            <span className={`flex items-center gap-1.5 bg-white/5 border border-white/10 text-xs font-bold px-2.5 py-1 rounded-full ${NY_SESSION_LABEL[ms.nySession].className}`}>
+            <span className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 bg-white/5 border border-white/10 text-xs font-bold px-2.5 py-1 rounded-full ${NY_SESSION_LABEL[ms.nySession].className}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
               NY {NY_SESSION_LABEL[ms.nySession].text.replace("● ", "")}
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 bg-white/5 border border-white/10 text-gray-500 text-xs font-bold px-2.5 py-1 rounded-full">
+            <span className="shrink-0 whitespace-nowrap flex items-center gap-1.5 bg-white/5 border border-white/10 text-gray-500 text-xs font-bold px-2.5 py-1 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-gray-600" />
               ALL MARKETS CLOSED
             </span>
           )}
-          <span className="text-xs text-gray-600 flex items-center gap-1">
-            <Clock className="w-3 h-3" />
+          <span className="min-w-0 text-xs leading-snug text-gray-600 flex items-center gap-1">
+            <Clock className="w-3 h-3 shrink-0" />
             {ms.nySession && ms.nyNext
               ? nyCountdownText(ms.nySession, ms.nyNext, formatCountdown)
               : ms.isOpen ? `NY closes in ${formatCountdown(ms.minutesUntilClose)}` : `NY opens in ${formatCountdown(ms.minutesUntilOpen)}`}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link href="/market" className="text-xs text-gray-600 hover:text-[var(--green)] transition-colors">
+        <div className="shrink-0 flex items-center gap-2">
+          <Link href="/market" className="whitespace-nowrap text-xs text-gray-600 hover:text-[var(--green)] transition-colors">
             Market Hub →
           </Link>
         </div>
