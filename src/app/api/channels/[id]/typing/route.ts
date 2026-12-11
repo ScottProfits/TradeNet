@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getMembership, canParticipate } from "@/lib/rooms";
 import { NextRequest } from "next/server";
+import { channelTopic, ping } from "@/lib/realtimePing";
 
 // How long a typing ping stays "live" (client re-pings every ~3s).
 const WINDOW_MS = 6000;
@@ -26,6 +27,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   await supabaseAdmin
     .from("channel_typing")
     .upsert({ channel_id: id, user_id: userId, updated_at: new Date().toISOString() }, { onConflict: "channel_id,user_id" });
+  // Realtime: tell everyone in the chat who's typing (the topic is members-only).
+  const { data: me } = await supabaseAdmin.from("profiles").select("handle").eq("id", userId).maybeSingle();
+  if (me?.handle) await ping([{ topic: channelTopic(id), event: "typing", payload: { handle: me.handle, uid: userId } }]);
   return new Response(null, { status: 204 });
 }
 

@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getMembership, canParticipate, canManageChannel } from "@/lib/rooms";
 import { NextRequest } from "next/server";
+import { channelTopic, ping } from "@/lib/realtimePing";
 
 async function loadChannel(id: string) {
   const { data } = await supabaseAdmin.from("channels").select("id, room_id").eq("id", id).maybeSingle();
@@ -69,6 +70,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { error } = await supabaseAdmin.from("channels").update({ pinned_message_id: messageId }).eq("id", id);
   if (error) return new Response("Pinning isn't set up yet — run the pin migration.", { status: 500 });
+  await ping([{ topic: channelTopic(id), event: "pin" }]);
   return Response.json({ ok: true });
 }
 
@@ -84,5 +86,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     return new Response("Only the channel owner can unpin", { status: 403 });
   }
   await supabaseAdmin.from("channels").update({ pinned_message_id: null }).eq("id", id);
+  await ping([{ topic: channelTopic(id), event: "pin" }]);
   return Response.json({ ok: true });
 }

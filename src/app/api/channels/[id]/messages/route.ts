@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendPushToUser } from "@/lib/push";
 import { getMembership, canParticipate, canModerate } from "@/lib/rooms";
 import { NextRequest } from "next/server";
+import { channelTopic, ping } from "@/lib/realtimePing";
 
 const PAGE = 30;
 
@@ -80,7 +81,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     sender: profileMap[m.sender_id] ?? null,
   }));
 
-  return Response.json({ messages: result, hasMore: (data?.length ?? 0) === PAGE });
+  // topic: the realtime ping channel for this chat (members only).
+  return Response.json({ messages: result, hasMore: (data?.length ?? 0) === PAGE, topic: channelTopic(id) });
 }
 
 // POST /api/channels/:id/messages — send a message (active members only).
@@ -127,6 +129,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // Fan out a push to the rest of the room. Kept simple for now: all
   // active members minus the sender. A per-user mute/preference pass and
   // batching can come later if rooms get large.
+  await ping([{ topic: channelTopic(id), event: "msg" }]);
   void notifyRoom(channel.room_id, channel.id, userId, sender?.handle ?? "someone", trimmed || (audioUrl ? "🎤 Voice note" : "📷 Photo"), channel.name);
 
   return Response.json({ ...data, deleted: false, sender: sender ?? null }, { status: 201 });

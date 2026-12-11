@@ -12,6 +12,7 @@ import LinkifiedText from "@/components/ui/LinkifiedText";
 import ExpandableImage from "@/components/feed/ExpandableImage";
 import ExpandableVideo from "@/components/feed/ExpandableVideo";
 import { supabase } from "@/lib/supabase";
+import { useRealtimePing } from "@/lib/useRealtimePing";
 import { isVideoUrl } from "@/lib/isVideoUrl";
 import { VIDEO_POSTER_DATA_URI } from "@/lib/videoPoster";
 import { extractVideoThumbnail } from "@/lib/extractVideoThumbnail";
@@ -51,6 +52,11 @@ function ChatPageInner() {
   const searchParams = useSearchParams();
   const isDemo = searchParams.get("demo") === "1";
   const { userId } = useAuth();
+  const isSignedIn = !!userId;
+  const refreshRef = useRef<(() => void) | null>(null);
+  const lastFetchRef = useRef(0);
+  const realtimeRef = useRef(false);
+  const pingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [messages, setMessages] = useState<Message[]>(isDemo ? demoMessages : []);
   // Remember who we've chatted with so the header paints instantly on return.
   const [partner, setPartner] = useState<Profile | null>(isDemo ? demoPartner : null);
@@ -179,9 +185,11 @@ function ChatPageInner() {
       .catch(() => {})
       .finally(() => setLoaded(true));
 
-    // Poll for new messages (messages table is server-only now, no client Realtime access)
-    const interval = setInterval(() => {
-      if (document.hidden) return;
+    // Refresh the thread. Realtime pings (below) call this the moment a
+    // message arrives; the 4s poll is a backup that slows to every 20s while
+    // the realtime connection is up.
+    const refresh = () => {
+      lastFetchRef.current = Date.now();
       const wasNearBottom = isNearBottom();
       fetch(`/api/messages?with=${partner.id}`)
         .then((r) => r.ok ? r.json() : [])
@@ -194,11 +202,36 @@ function ChatPageInner() {
           if (hasNewMessage && wasNearBottom) {
             setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
           }
-        });
+        })
+        .catch(() => {});
+    };
+    refreshRef.current = refresh;
+    const interval = setInterval(() => {
+      if (document.hidden) return;
+      if (realtimeRef.current && Date.now() - lastFetchRef.current < 20000) return;
+      refresh();
     }, 4000);
 
-    return () => clearInterval(interval);
+    return () => { clearInterval(interval); refreshRef.current = null; };
   }, [partner, isDemo]);
+
+  // Realtime: the server pings my private inbox topic on every DM change.
+  const [inboxTopic, setInboxTopic] = useState<string | null>(null);
+  useEffect(() => {
+    if (isDemo || !isSignedIn) return;
+    fetch("/api/realtime/inbox")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.topic) setInboxTopic(d.topic); })
+      .catch(() => {});
+  }, [isDemo, isSignedIn]);
+  const realtimeConnected = useRealtimePing(inboxTopic, (event, payload) => {
+    const id = partner?.id;
+    if (!id) return;
+    if (event !== "resync" && !(event === "dm" && (payload.from === id || payload.to === id))) return;
+    if (pingTimerRef.current) clearTimeout(pingTimerRef.current);
+    pingTimerRef.current = setTimeout(() => { pingTimerRef.current = null; refreshRef.current?.(); }, 120);
+  });
+  realtimeRef.current = realtimeConnected;
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();

@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getMembership, canParticipate } from "@/lib/rooms";
 import { NextRequest } from "next/server";
+import { channelTopic, ping } from "@/lib/realtimePing";
 
 // Accept any short emoji-ish string — at least one non-ASCII code point,
 // no letters/digits/whitespace, capped in length. Keeps it from becoming
@@ -37,11 +38,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { emoji } = await req.json();
   if (!isEmoji(emoji)) return new Response("Unsupported reaction", { status: 400 });
-  if (!(await guard(id, userId))) return new Response("Forbidden", { status: 403 });
+  const msg = await guard(id, userId);
+  if (!msg) return new Response("Forbidden", { status: 403 });
 
   await supabaseAdmin
     .from("channel_message_reactions")
     .upsert({ message_id: id, user_id: userId, emoji: emoji.trim() }, { onConflict: "message_id,user_id,emoji" });
+  await ping([{ topic: channelTopic(msg.channel_id), event: "msg" }]);
   return Response.json({ ok: true });
 }
 
@@ -55,5 +58,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     .from("channel_message_reactions")
     .delete()
     .match({ message_id: id, user_id: userId, emoji });
+  const { data: msg } = await supabaseAdmin.from("channel_messages").select("channel_id").eq("id", id).maybeSingle();
+  if (msg) await ping([{ topic: channelTopic(msg.channel_id), event: "msg" }]);
   return Response.json({ ok: true });
 }

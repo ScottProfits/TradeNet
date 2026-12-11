@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getMembership, canModerate } from "@/lib/rooms";
 import { NextRequest } from "next/server";
+import { channelTopic, ping } from "@/lib/realtimePing";
 
 // PATCH /api/channel-messages/:id — edit message text. Author only.
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -11,7 +12,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { data: msg } = await supabaseAdmin
     .from("channel_messages")
-    .select("id, sender_id, deleted_at")
+    .select("id, sender_id, channel_id, deleted_at")
     .eq("id", id)
     .maybeSingle();
   if (!msg || msg.deleted_at) return new Response("Not found", { status: 404 });
@@ -29,6 +30,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     .select("id, content, edited_at")
     .single();
   if (error) return new Response(error.message, { status: 500 });
+  await ping([{ topic: channelTopic(msg.channel_id), event: "msg" }]);
   return Response.json(data);
 }
 
@@ -61,5 +63,6 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     .from("channel_messages")
     .update({ deleted_at: new Date().toISOString() })
     .eq("id", id);
+  await ping([{ topic: channelTopic(msg.channel_id), event: "msg" }]);
   return Response.json({ ok: true });
 }

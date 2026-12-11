@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendPushToUser } from "@/lib/push";
 import { NextRequest } from "next/server";
+import { inboxTopic, ping } from "@/lib/realtimePing";
 
 async function getMessageIfRecipient(messageId: string, userId: string) {
   const { data: message } = await supabaseAdmin
@@ -28,6 +29,8 @@ export async function POST(req: NextRequest) {
     { message_id: messageId, user_id: userId },
     { onConflict: "message_id,user_id" }
   );
+  // Realtime: the sender's open chat shows the like right away.
+  await ping([{ topic: inboxTopic(message.sender_id), event: "dm", payload: { from: userId, to: message.sender_id } }]);
 
   const { data: actor } = await supabaseAdmin.from("profiles").select("handle").eq("id", userId).single();
   await supabaseAdmin.from("notifications").insert({

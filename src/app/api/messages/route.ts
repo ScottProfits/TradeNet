@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendPushToUser } from "@/lib/push";
 import { isBlockedBetween } from "@/lib/rooms";
 import { NextRequest } from "next/server";
+import { inboxTopic, ping } from "@/lib/realtimePing";
 
 export async function GET(req: NextRequest) {
   const { userId } = await auth();
@@ -116,6 +117,10 @@ export async function POST(req: NextRequest) {
 
   if (error) return new Response(error.message, { status: 500 });
 
+  // Realtime: both people's open chats (and other devices) refresh now.
+  const dmPing = { event: "dm", payload: { from: userId, to: receiverId } };
+  await ping([{ topic: inboxTopic(receiverId), ...dmPing }, { topic: inboxTopic(userId), ...dmPing }]);
+
   const { data: senderProfile } = await supabase
     .from("profiles")
     .select("handle, avatar_url, verified")
@@ -147,7 +152,7 @@ export async function DELETE(req: NextRequest) {
   // both sides of the conversation.
   const { data: msg } = await supabaseAdmin
     .from("messages")
-    .select("id, sender_id")
+    .select("id, sender_id, receiver_id")
     .eq("id", messageId)
     .maybeSingle();
 
@@ -158,5 +163,7 @@ export async function DELETE(req: NextRequest) {
   const { error } = await supabaseAdmin.from("messages").delete().eq("id", messageId);
   if (error) return new Response(error.message, { status: 500 });
 
+  const dmPing = { event: "dm", payload: { from: msg.sender_id, to: msg.receiver_id } };
+  await ping([{ topic: inboxTopic(msg.receiver_id), ...dmPing }, { topic: inboxTopic(msg.sender_id), ...dmPing }]);
   return Response.json({ deleted: true });
 }

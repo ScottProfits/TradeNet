@@ -13,6 +13,7 @@ import ExpandableVideo from "@/components/feed/ExpandableVideo";
 import ChannelLive from "@/components/rooms/ChannelLive";
 import { timeAgo } from "@/lib/timeAgo";
 import { supabase } from "@/lib/supabase";
+import { useRealtimePing } from "@/lib/useRealtimePing";
 import { isVideoUrl } from "@/lib/isVideoUrl";
 import { extractVideoThumbnail } from "@/lib/extractVideoThumbnail";
 import { uploadMedia, checkUploadSize } from "@/lib/upload";
@@ -250,13 +251,22 @@ function RoomPageInner() {
 
   useEffect(() => { loadRoom(); }, [loadRoom]);
 
+  // Realtime chat: the server pings this topic on every change.
+  const [chatTopic, setChatTopic] = useState<string | null>(null);
+  const lastFetchRef = useRef(0);
+  const realtimeRef = useRef(false);
+  const typingSeenRef = useRef(new Map<string, number>());
+  const pingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const fetchMessages = useCallback(async (channelId: string, opts?: { silent?: boolean }) => {
+    lastFetchRef.current = Date.now();
     const res = await fetch(`/api/channels/${channelId}/messages`);
     if (!res.ok) {
       setLoadedChannel(channelId);
       return;
     }
     const data = await res.json();
+    if (data.topic) setChatTopic(data.topic);
     const wasNearBottom =
       !scrollRef.current ||
       scrollRef.current.scrollHeight - scrollRef.current.scrollTop - scrollRef.current.clientHeight < 140;
@@ -269,16 +279,65 @@ function RoomPageInner() {
       setTimeout(() => bottomRef.current?.scrollIntoView({ block: "end" }), 40);
   }, []);
 
+  const realtimeConnected = useRealtimePing(chatTopic, (event, payload) => {
+    const ch = activeChannel;
+    if (!ch) return;
+    if (event === "typing") {
+      if (payload.uid === userId || typeof payload.handle !== "string") return;
+      typingSeenRef.current.set(payload.handle, Date.now());
+      setTypingUsers([...typingSeenRef.current.keys()]);
+      return;
+    }
+    if (event === "pin") { void loadPinned(ch); return; }
+    if (event === "resync") void loadPinned(ch);
+    // "msg" / "resync": several pings in a row → one fetch.
+    if (pingTimerRef.current) clearTimeout(pingTimerRef.current);
+    pingTimerRef.current = setTimeout(() => {
+      pingTimerRef.current = null;
+      void fetchMessages(ch, { silent: true });
+    }, 120);
+    // A message from someone ends their "typing…".
+    if (event === "msg" && typingSeenRef.current.size) {
+      typingSeenRef.current.clear();
+      setTypingUsers([]);
+    }
+  });
+  realtimeRef.current = realtimeConnected;
+
+  // Realtime typing: drop names that haven't pinged in 6s.
+  useEffect(() => {
+    if (!realtimeConnected) return;
+    const t = setInterval(() => {
+      const seen = typingSeenRef.current;
+      if (!seen.size) return;
+      const cutoff = Date.now() - 6000;
+      let changed = false;
+      for (const [h, at] of seen) if (at < cutoff) { seen.delete(h); changed = true; }
+      if (changed) setTypingUsers([...seen.keys()]);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [realtimeConnected]);
+
+  // Switching topics clears realtime typing state.
+  useEffect(() => { typingSeenRef.current.clear(); }, [activeChannel]);
+
   // Load + poll the active channel (Realtime is off for the client under
   // the RLS lockdown, same as DMs — a 4s poll keeps it live enough).
   useEffect(() => {
     if (!activeChannel || !canParticipate) return;
     lastIdRef.current = null;
+    setChatTopic(null);
     setMessages([]);
     setLoadedChannel(null);
     setTypingUsers([]);
     fetchMessages(activeChannel);
-    const t = setInterval(() => { if (!document.hidden) fetchMessages(activeChannel, { silent: true }); }, 4000);
+    const t = setInterval(() => {
+      if (document.hidden) return;
+      // Realtime pings bring new messages instantly; while connected this is
+      // only a slow safety net.
+      if (realtimeRef.current && Date.now() - lastFetchRef.current < 20000) return;
+      fetchMessages(activeChannel, { silent: true });
+    }, 4000);
     return () => clearInterval(t);
   }, [activeChannel, canParticipate, fetchMessages]);
 
@@ -317,7 +376,7 @@ function RoomPageInner() {
     if (!activeChannel || !canParticipate) return;
     const chatVisible = () => typeof window !== "undefined" && (window.innerWidth >= 768 || showChat);
     const poll = () => {
-      if (!chatVisible() || document.hidden) return;
+      if (!chatVisible() || document.hidden || realtimeRef.current) return;
       fetch(`/api/channels/${activeChannel}/typing`)
         .then((r) => (r.ok ? r.json() : []))
         .then((h: string[]) => setTypingUsers(Array.isArray(h) ? h : []))
