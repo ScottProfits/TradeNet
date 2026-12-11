@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { installRealtimeResume } from "@/lib/realtimeResume";
 
 // One shared realtime connection to the signed-in user's private inbox topic
 // (DM pings from the server, see realtimePing.ts). The red-dot badges and an
@@ -28,6 +29,7 @@ function onVisible() {
 
 async function start() {
   if (channel || starting) return;
+  installRealtimeResume();
   starting = true;
   try {
     const r = await fetch("/api/realtime/inbox");

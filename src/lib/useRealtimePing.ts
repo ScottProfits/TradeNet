@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { installRealtimeResume } from "@/lib/realtimeResume";
 
 // Listen on a realtime topic the server pings (see realtimePing.ts) when a
 // chat changes. Pings carry no message content: the handler re-fetches
@@ -19,6 +20,7 @@ export function useRealtimePing(
 
   useEffect(() => {
     if (!topic) return;
+    installRealtimeResume();
     let first = true;
     const ch = supabase
       .channel(topic)
